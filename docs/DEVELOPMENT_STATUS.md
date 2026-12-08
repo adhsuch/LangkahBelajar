@@ -1,6 +1,6 @@
 # Development Status
 
-Last updated: 2026-11-22
+Last updated: 2026-12-08
 
 | Phase | Status |
 |---|---|
@@ -13,7 +13,7 @@ Last updated: 2026-11-22
 | 06 Caregiver support and routines | Done, reminders are in-app only |
 | 07 Integration and API hardening | Done |
 | 08 UI/UX and accessibility polish | Done, automated checks only |
-| 09 Final quality assurance | Passed locally, physical STB and public HTTPS pending |
+| 09 Final quality assurance | Public endpoints reachable on 2026-12-07; latest sample 18/20 HTTP 200, intermittent 502 remains |
 | UI redesign (Engklek) | Done, see [DESIGN.md](DESIGN.md) |
 | Built-in Indonesian audio | Player and offline cache done, 0 of 73 clips supplied |
 
@@ -23,15 +23,15 @@ Last updated: 2026-11-22
 
 0. **Intermittent native crash in the API test process** on Windows with Node 24. The root cause is unknown, and the test runner reruns once. See [TEST_REPORT.md](TEST_REPORT.md).
 
-1. **STB deployment is pending.** The core stack was built and smoke-tested on Fedora with rootless Podman and Docker Compose. The physical STB, external integration deployment and public Cloudflare endpoint still need verification.
-2. **No partner yet.** Partner groups and contracts are undecided, so both providers are simulated behind real HTTP adapters.
-3. **STB hardware is unconfirmed.** Prisma needs a 64-bit STB.
+1. **Public STB endpoints are reachable, with intermittent errors.** The original course-managed connector uses host networking to reach the assigned localhost origins on ports 80 and 1122. API docs, health, OpenAPI JSON, and the aaPanel safety entrance returned HTTP 200; the connector restart was verified. A later check returned 18/20 HTTP 200 with two HTTP 502 responses. The STB currently depends on Fedora Ethernet sharing for Internet access. See [TEST_REPORT.md](TEST_REPORT.md).
+2. **Real partner integration remains outstanding.** SET H assigns k02-NusaJejak and k02-Senandika Sunyi. Their actual contracts and feature integrations are not verified; both providers currently use a synthetic catalog.
+3. **STB confirmed:** Armbian aarch64, about 1.8 GiB RAM, SanDisk XFS storage. The system partition remains nearly full; application storage uses the SanDisk.
 4. **Dependency advisory.** `npm audit` reports 4 high findings in `deepmerge-ts` and `effect`, pulled in by the Prisma 6 CLI config package. The fix is a breaking move to Prisma 7. The CLI runs only for migrations and does not process user input, so the upgrade was deferred.
 5. **Accessibility needs people.** Automated checks pass, but screen readers, real devices, and the Indonesian text-to-speech voice have not been tested. Educators still need to evaluate the design.
 
 ## Known limits
 
-- The client is a responsive installable PWA, not a native mobile app.
+- The client is a responsive installable PWA plus an Expo SDK 58 WebView wrapper. Native stack/tab screens, physical-device validation, and a release APK remain outstanding.
 - Starting a session and saving answers need a connection to the STB. Offline mode covers stored materials only.
 - Reminders appear on the home screen. Push delivery is not built.
 - Speech plays the app's own clips first. New provider text without a clip uses a device voice only if it is Indonesian, and otherwise shows a message.
@@ -49,3 +49,15 @@ Last updated: 2026-11-22
 - Session activities follow a fixed skill order, so the routine stays predictable.
 - Gentle motion is on by default for new profiles. "Tampilan tenang" and the OS reduced-motion setting turn it off.
 - Counting objects and pictures named in an instruction always show, because they are the question rather than an optional cue.
+
+
+## Course documentation update — 2026-12-07
+
+Swagger UI, complete request/response contracts for 38 operations, Postman, access guidance, and the Indonesian five-page README.pdf are deployed to the STB. A self-contained Swagger page and browser GET health execution were verified. Targeted runtime checks passed 22/22; 18 observed responses matched the contract. Registry already contains the NEX documentation URL. Two per-group partner keys are stored privately. Public 502 responses remain intermittent, including failed unversioned PDF/aaPanel asset requests; use the versioned PDF download in the guide. GitHub publication of these new files and real partner integration remain outstanding.
+
+
+## App sharing and Expo update — 2026-12-08
+
+The frontend is hosted on the STB at `/api/app/`, with self-contained JavaScript/CSS and correct subpath routing. Stable web QR and a separate temporary Expo Go QR are included in README/PDF. The Expo launcher describes Metro's lifetime and the web fallback. Registration, child creation, session start, and saving a correct exercise response were verified in the public browser using synthetic data. The optional integration/provider demo now runs in resource-limited STB containers; it is not the final cross-group integration service. Full automated checks and public Expo manifest/bundle verification are recorded in TEST_REPORT.md. See COURSE_CHECKLIST.md for the exact final-deliverable gaps.
+
+Latest public verification: app, docs, health, and Expo launcher returned HTTP 200; both public PDF download URLs returned Cloudflare 502, while direct STB PDF requests were HTTP 200. Use the repository/local PDF files until public PDF delivery is resolved.

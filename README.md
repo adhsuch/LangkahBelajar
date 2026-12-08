@@ -6,6 +6,58 @@ Built for II3140 (PAWM) and II3160 (TST) by Ibrahim Ferizarizqi Permana (1822412
 
 > LangkahBelajar is a learning-support design that still needs evaluation with educators. It is not a diagnostic tool and does not replace therapy. Use synthetic data only.
 
+
+## Langsung gunakan aplikasi
+
+**Kelompok NEX — K02**<br>
+Ibrahim Ferizarizqi Permana — 18224120<br>
+Adham Sachadeva Purwadi — 18224030
+
+Buka **[LangkahBelajar](https://nex.stei.site/api/app/)** dari ponsel atau pindai QR berikut. Aplikasi web bisa langsung digunakan tanpa menginstal alat pengembangan.
+
+[![Pindai untuk membuka aplikasi LangkahBelajar](docs/qr/langkahbelajar-web.png)](https://nex.stei.site/api/app/)
+
+1. Buka aplikasi, pilih **Daftar**, lalu isi nama pendamping, email, dan password minimal 10 karakter. Untuk demonstrasi, gunakan email unik `@example.test` dan data anak sintetis.
+2. Masuk dengan akun tersebut, lalu tambahkan profil anak dan atur kebutuhan belajarnya.
+3. Buka profil anak. Pilih **Mulai sesi belajar**, tentukan latihan, kemudian ikuti petunjuk di layar. Pendamping mencatat hasil dan bantuan yang diberikan.
+4. Buka **Progres** untuk meninjau perkembangan, **Materi** untuk katalog latihan, dan **Profil** untuk pengaturan. Materi yang disimpan dapat dibuka offline; login dan penyimpanan hasil perlu internet.
+5. Di browser ponsel, gunakan **Tambahkan ke layar utama/Install app** jika ingin pintasan seperti aplikasi.
+
+Katalog saat ini memakai provider demo sintetis di STB. Ini belum membuktikan integrasi nyata dengan NusaJejak dan Senandika Sunyi. STB dan berbagi internet Ethernet laptop harus tetap menyala.
+
+### Jalankan melalui Expo Go
+
+Pasang Expo Go yang mendukung **SDK 58**. Di Android gunakan **Scan QR code** di Expo Go; di iPhone pindai lewat Kamera dan buka di Expo Go. Pindai QR sesi berikut dari layar laptop:
+
+[![QR sesi pengembangan Expo Go](docs/qr/langkahbelajar-expo-go.png)](https://nex.stei.site/api/expo-go)
+
+[Buka halaman peluncur Expo Go](https://nex.stei.site/api/expo-go) jika membaca dari ponsel. QR Expo memerlukan Metro di laptop tetap berjalan dan tunnel aktif. Bila sesi sudah berakhir, gunakan QR aplikasi web di atas. Ini adalah aplikasi Expo dengan WebView yang membuka frontend STB; APK rilis belum dibuat dan pemindaian pada ponsel fisik belum diverifikasi.
+
+Untuk operator yang memulai ulang sesi Expo:
+
+```sh
+npm ci
+npm run mobile:tunnel
+# Terminal kedua setelah tunnel siap:
+npm run qr
+```
+
+Unggah kembali `docs/expo-go.html`, `docs/expo-session.json`, dan `docs/qr/` ke direktori proyek di STB, lalu commit perubahan QR agar README mengikuti sesi baru. Jangan gunakan URL Metro lokal sebagai QR publik. `npm run build:stb` membangun frontend dengan base path `/api/app/` dan menyatukan JavaScript/CSS ke shell HTML.
+
+Status setiap deliverable tugas dan pekerjaan yang masih tersisa tercantum pada [checklist tugas](docs/COURSE_CHECKLIST.md).
+
+## Course API documentation
+
+- Interactive Swagger UI: https://nex.stei.site/api/docs
+- OpenAPI contract: https://nex.stei.site/api/openapi.json
+- Postman collection: https://nex.stei.site/api/postman.json
+- Access guide: https://nex.stei.site/api/guide
+- Indonesian course document with screenshots: [README.pdf](README.pdf), also available at https://nex.stei.site/api/README.pdf
+
+The contract describes all 38 API operations, including request schemas, response schemas, path/query/header parameters, errors, and authentication. Partners request an individual `skills:read` key privately from NEX. Synthetic demo accounts use self-registration; no real key or shared password is published.
+
+The class Registry was verified on 2026-12-07: k02-NEX points to `/api/docs` in Anggota & Jadwal and Mapping. Its integration set is SET H with k02-NusaJejak and k02-Senandika Sunyi. Real partner integration remains a separate verification task.
+
 ## Run locally
 
 Requires Node.js 22 or newer and PostgreSQL binaries (version 18 is detected automatically on Windows). Docker is not needed for local development.
@@ -30,11 +82,11 @@ $env:SEED_DEMO_PASSWORD = "choose-a-demo-password"; npm run db:seed
 
 | Service | Port | Deployed |
 |---|---|---|
-| Web app (dev server) | 5173 | Separate from the STB |
+| Web app / Expo WebView | 5173 dev; `/api/app/` production | Static frontend on the STB |
 | Core API (`apps/api`) | 4000 | STB |
 | PostgreSQL | 55432 locally | STB |
-| Integration service (`apps/integration`) | 4100 | Outside the STB |
-| Simulated providers (`apps/provider-sim`) | 4200 | Outside the STB, until partners exist |
+| Integration service (`apps/integration`) | 4100 private | STB demo override |
+| Simulated providers (`apps/provider-sim`) | 4200 private | STB demo override; synthetic catalog |
 
 ## Quality checks
 
@@ -52,9 +104,11 @@ npm run test:e2e
 
 `HTTPS client → Cloudflare Tunnel → Nginx gateway → Core API → PostgreSQL`
 
-The Armbian STB runs PostgreSQL, the core API, Nginx, and the Cloudflare connector on a private Compose bridge. The connector makes an outbound connection, so the router needs no port forwarding. The database uses the `db-data` volume and has no published port. The core API calls the integration service on a separate host. Host the web frontend separately and route its `/api` path to the API origin if it needs same-origin browser sessions.
+The Armbian STB runs PostgreSQL, the core API, Nginx, and the Cloudflare connector on a private Compose bridge. The connector makes an outbound connection, so the router needs no port forwarding. The database uses the `db-data` volume and has no published port. The static frontend is served at `/api/app/` on the same HTTPS origin as the API. The optional `docker-compose.demo.yml` runs the integration adapter and synthetic catalog on the private bridge, without published ports. All six container limits total 864 MiB and 2 CPU; real partner adapters still need to be configured and verified.
 
 ## Deploy with Docker
+
+**Build the frontend before creating the gateway.** A fresh clone has no `apps/web/dist` because build output is intentionally ignored. On a development machine with Node.js 22+ run `npm ci` and `npm run build:stb`; if building away from the STB, copy the complete `apps/web/dist/` directory to the same project path on the STB before Compose startup. The gateway serves that directory from a read-only mount. Without it, `/api/app/` cannot load.
 
 Confirm the architecture and available memory on the STB:
 
@@ -99,6 +153,9 @@ docker compose exec -T db pg_restore --list < langkahbelajar.dump
 For a fresh install, start with the commands below. The API applies Prisma migrations at startup.
 
 ```sh
+# On a machine with Node.js 22+; copy dist to the STB if building elsewhere.
+npm ci
+npm run build:stb
 docker compose config --quiet
 docker compose up -d --build --wait
 docker compose ps
@@ -117,12 +174,15 @@ curl -i "https://<group-domain>/api/health"
 
 The expected response is HTTP 200 with `{"status":"ok"}`. Replace `<group-domain>` with the real assigned hostname. For the submission, record that tested service URL, the [GitHub repository](https://github.com/adhsuch/LangkahBelajar), and `README.pdf`. See the [test report](docs/TEST_REPORT.md) for verified environments.
 
+The API reference is available at `/api/docs`; the OpenAPI document is at `/api/openapi.json`. On the STB, verify the reference locally with `curl -i http://127.0.0.1:8080/api/docs`. The K02 hostname is `nex.stei.site`; its Cloudflare route matches `^/api/.*` and points to `http://gateway:80`.
+
 ## API access and endpoints
 
 The health endpoint is public. Use a synthetic caregiver account for application routes. Registration or login issues the `lb_session` cookie. To access another caregiver's child profile, the profile owner must grant access. For partner integrations, request a `skills:read` key from the LangkahBelajar team and send it as `X-API-Key`. The partner key reads skill metadata.
 
 | Endpoint group | Routes under `/api` |
 |---|---|
+| Documentation | `GET /docs`, `GET /openapi.json` |
 | Health and partner access | `GET /health`, `GET /partner/skills` |
 | Account | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/password`; `GET/PATCH /auth/me` |
 | Children and skills | `GET/POST /children`, `GET/PATCH /children/:id`, `GET /skills`, `GET /children/:id/skills` |
@@ -183,3 +243,40 @@ Run the same command after activity content changes, so the list stays current.
 - [Course deliverables](docs/DELIVERABLES.md)
 - [Development status](docs/DEVELOPMENT_STATUS.md)
 - [Test report](docs/TEST_REPORT.md)
+
+
+## Course-managed tunnel compatibility
+
+The assigned `nex.stei.site` hostname uses the original course-managed tunnel. Its API origin is `http://localhost:80` and its aaPanel origin is `https://localhost:1122`. On the current STB, use:
+
+```sh
+export DOCKER_HOST=unix:///run/langkahbelajar-docker.sock
+docker compose -f docker-compose.yml -f docker-compose.course.yml --profile public up -d --no-build
+```
+
+The course override uses host networking for the connector, so both existing loopback listeners can be reached. Host Nginx on port 80 proxies API requests to the container gateway on `127.0.0.1:8080`. The API and database containers remain on the private bridge. This exception to the default private connector network is required by the class-managed localhost origins; the connector retains its memory and CPU limits. Keep the original course token in the STB `.env`.
+
+Reachable on 2026-12-07, with intermittent public 502 responses still observed: API documentation at https://nex.stei.site/api/docs, health at https://nex.stei.site/api/health, OpenAPI JSON at https://nex.stei.site/api/openapi.json, and the aaPanel login at https://nex.stei.site/aapanel. The panel root intentionally does not expose its login; use the safety entrance URL. The aaPanel credentials are separate from the STB SSH account.
+
+`langkahbelajar-stack.service` is enabled for automatic startup. A connector restart was tested; a full STB reboot was not performed. The STB currently receives its Internet connection through Fedora Ethernet sharing, so Fedora's sharing connection must remain available for public access.
+
+## Current STB demo deployment
+
+Build the frontend before starting the gateway. The following includes the course-managed tunnel override and the explicitly synthetic catalog:
+
+```sh
+npm run build:stb
+export DOCKER_HOST=unix:///run/langkahbelajar-docker.sock
+docker compose -f docker-compose.yml -f docker-compose.course.yml -f docker-compose.demo.yml --profile public config --quiet
+docker compose -f docker-compose.yml -f docker-compose.course.yml -f docker-compose.demo.yml --profile public up -d --build
+docker compose -f docker-compose.yml -f docker-compose.course.yml -f docker-compose.demo.yml --profile public ps
+curl -i http://127.0.0.1:8080/api/health
+```
+
+The installed startup unit uses the same three files with `--no-build`. Integration and provider containers have health checks, resource limits, and no published ports. Keep `.env` private. For a new installation, use the standard multi-stage Dockerfiles; the deployed ARM demo bundles were compiled on the laptop and packaged on the STB using the existing Node runtime image to avoid filling its system partition.
+
+Laporan pengujian yang dapat dikumpulkan: [Laporan_Testing.pdf](docs/Laporan_Testing.pdf), tersedia juga di [tautan publik](https://nex.stei.site/api/testing.pdf).
+
+## Verification on 2026-12-08
+
+Typecheck, lint, 51 API tests, 15 integration tests, production build, and 22 browser E2E tests passed on the laptop against a dedicated test database. The Expo SDK dependency check passed, and the public Android manifest and Metro bundle returned HTTP 200. No physical phone or release APK test is claimed. See [TEST_REPORT](docs/TEST_REPORT.md) for deployment and availability limits. The private GitHub repository requires collaborator access; scanning the application QR does not require GitHub access.

@@ -8,7 +8,7 @@ export default defineConfig({
   testDir: "./e2e",
   workers: 1,
   timeout: 60_000,
-  use: { baseURL: "http://127.0.0.1:4300", channel: process.env.E2E_BROWSER_CHANNEL ?? "msedge" },
+  use: { baseURL: "http://127.0.0.1:4300", channel: process.env.E2E_BROWSER_PATH ? undefined : (process.env.E2E_BROWSER_CHANNEL ?? "msedge"), launchOptions: process.env.E2E_BROWSER_PATH ? { executablePath: process.env.E2E_BROWSER_PATH } : {} },
   projects: [
     { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
     { name: "mobile", use: { viewport: { width: 375, height: 812 }, hasTouch: true } },

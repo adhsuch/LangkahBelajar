@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEX — Dokumentasi API LangkahBelajar</title>
+<link rel="stylesheet" href="/api/docs-assets/swagger-ui.css">
+<style>body{margin:0;background:#fff;color:#111}header{max-width:1460px;margin:0 auto;padding:24px 20px;font:16px/1.6 system-ui,sans-serif}header h1{font-size:26px;margin:0 0 8px}header p{margin:8px 0}header a{color:#111;text-decoration:underline}.swagger-ui .topbar{display:none}.swagger-ui .info{margin:20px 0}</style>
+</head>
+<body>
+<header>
+<h1>NEX — API LangkahBelajar</h1>
+<p>Dokumentasi untuk integrasi kelompok TST. Pilih endpoint, tekan <strong>Try it out</strong>, isi parameter, lalu <strong>Execute</strong>. Semua contoh memakai data sintetis.</p>
+<p><a href="/api/guide">Panduan akses dan contoh</a> · <a href="/api/openapi.json">Unduh OpenAPI</a> · <a href="/api/postman.json">Unduh koleksi Postman</a> · <a href="/api/README.pdf?v=20261208">README.pdf</a></p>
+<p><strong>Akses partner:</strong> minta API key <code>skills:read</code> kepada NEX, lalu isi <code>PartnerKey</code> melalui tombol Authorize. Key tidak dipublikasikan di halaman ini.</p>
+<p><strong>Akun uji:</strong> buat akun pendamping sintetis melalui <code>POST /auth/register</code> atau masuk melalui <code>POST /auth/login</code>. Sesi memakai cookie HttpOnly. Jika browser membatasi cookie pada Try it out, gunakan Postman atau contoh curl dengan cookie jar pada README.pdf.</p>
+<p>Anggota: Ibrahim Ferizarizqi Permana (18224120) dan Adham Sachadeva Purwadi (18224030).</p>
+</header>
+<div id="swagger-ui"></div>
+<script src="/api/docs-assets/swagger-ui-bundle.js"></script>
+<script>
+window.addEventListener('load', function () {
+ window.ui = SwaggerUIBundle({
+  url: '/api/openapi.json', dom_id: '#swagger-ui', deepLinking: true,
+  validatorUrl: null, displayRequestDuration: true,
+  persistAuthorization: false, withCredentials: true,
+  requestInterceptor: function (request) { request.credentials = 'include'; return request; },
+  supportedSubmitMethods: ['get','post','patch'],
+  presets: [SwaggerUIBundle.presets.apis], layout: 'BaseLayout'
+ });
+});
+</script>
+</body>
+</html>

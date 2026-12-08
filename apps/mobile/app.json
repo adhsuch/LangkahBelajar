@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "LangkahBelajar NEX",
+    "slug": "langkahbelajar-nex",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "langkahbelajar",
+    "ios": { "supportsTablet": true },
+    "android": { "package": "id.nex.langkahbelajar", "usesCleartextTraffic": false },
+    "extra": { "appUrl": "https://nex.stei.site/api/app/" }
+  }
+}

@@ -12,3 +12,7 @@ PROMPT_*.md
 session.cookies
 
 *.dump
+
+# Local Expo state and generated Metro caches
+**/.expo/
+.expo/

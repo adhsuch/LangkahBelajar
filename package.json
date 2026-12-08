@@ -21,7 +21,11 @@
     "test": "npm run test --workspaces --if-present",
     "test:e2e": "playwright test",
     "audio:sync": "tsx scripts/audio-sync.ts",
-    "build": "npm run build --workspaces --if-present"
+    "build": "npm run build --workspaces --if-present",
+    "build:stb": "npm run build -w @langkahbelajar/web -- --base=/api/app/ && node scripts/inline-web-shell.mjs",
+    "mobile": "npm run start -w @langkahbelajar/mobile",
+    "mobile:tunnel": "npm run start -w @langkahbelajar/mobile -- --tunnel",
+    "qr": "node scripts/generate-sharing-qr.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
@@ -31,6 +35,7 @@
     "concurrently": "^9.2.0",
     "esbuild": "^0.25.0",
     "eslint": "^9.39.0",
+    "qrcode": "^1.5.4",
     "tsx": "^4.20.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.0",

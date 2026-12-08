@@ -73,7 +73,7 @@ export function OfflinePage() {
   const stored = useLoad(() => api<{ materials: Material[] }>("/materials/stored"), []);
   return (
     <main className="page page-full stack">
-      <p className="auth-brand dark"><img src="/icon.svg" alt="" width="32" height="32" /> LangkahBelajar</p>
+      <p className="auth-brand dark"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="32" height="32" /> LangkahBelajar</p>
       <h1>Sedang tidak terhubung</h1>
       <div className="connection warn" role="alert"><Icon name="offline" /> <span>Materi tersimpan masih bisa dibuka. Sesi dan progres tersedia lagi setelah koneksi kembali.</span></div>
       <button className="button quiet" onClick={() => window.location.reload()}><Icon name="retry" size={20} /> Coba hubungkan lagi</button>

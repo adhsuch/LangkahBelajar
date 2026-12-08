@@ -34,7 +34,7 @@ function AuthFrame({ title, intro, children }: { title: string; intro: string; c
   return (
     <div className="auth">
       <main className="auth-form">
-        <p className="auth-brand dark"><img src="/icon.svg" alt="" width="36" height="36" /> LangkahBelajar</p>
+        <p className="auth-brand dark"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="36" height="36" /> LangkahBelajar</p>
         <h1>{title}</h1>
         <p>{intro}</p>
         {children}

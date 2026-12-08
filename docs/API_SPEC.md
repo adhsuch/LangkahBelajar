@@ -1,5 +1,7 @@
 # API Specification
 
+Interactive reference: https://nex.stei.site/api/docs. Download the [OpenAPI contract](openapi.json) or [Postman collection](postman_collection.json).
+
 Base path: `/api`. Requests and responses are JSON. Private routes need the `lb_session` cookie set by register or login.
 
 Errors use one shape:
@@ -112,3 +114,24 @@ GET {ACTIVITY_PROVIDER_URL}/activities?skill_code=COUNTING&level=1
 | `steps[].options` with an `exact` rule | `response: { kind: "choice", options }` |
 | `steps[].target` with a `completion` rule | `response: { kind: "trace", target }` |
 | `answer_rule` | `answerRule`, kept on the server |
+
+
+## Access for another course group
+
+Contact NEX (Ibrahim Ferizarizqi Permana, 18224120; Adham Sachadeva Purwadi, 18224030) through the class communication channel. Include the group name and the requested `skills:read` scope. We issue a separate key for each group; do not share it in a public document or API Registry cell.
+
+An operator runs `npm run api-key:create -w @langkahbelajar/api -- <group-name> skills:read` in the backend environment. The command prints the key once; send it privately to the requesting group. Only a SHA-256 hash is stored in `api_clients`. To revoke that group's key, set `active=false` for its client record. Reissue a new key if it leaks. A missing/invalid key returns 401; a key lacking `skills:read` returns 403.
+
+The partner endpoint is `GET /api/partner/skills`. It returns metadata for the six supported learning skills. A partner key cannot read children, sessions, progress, or caregiver notes. No partner-specific real key or password belongs in the checked-in Postman collection.
+
+## Synthetic test access
+
+Use `POST /api/auth/register` with a unique `@example.test` email, a display name, and a password of 10–128 characters. No pre-existing shared password is required. Use only synthetic child profiles. Register/login returns a user and sets an HttpOnly session cookie. Postman manages this cookie in its cookie jar; curl uses `-c session.cookies` and `-b session.cookies`. Use an HTTPS URL for the production secure cookie.
+
+In Swagger UI, use Register/Login on the same origin and then try private operations. Browsers do not allow JavaScript to set a Cookie header manually. If the browser's cookie restrictions prevent private Swagger requests, use Postman or the curl cookie jar. Partner-key authorization through the Authorize button is supported independently.
+
+## API Registry and submission
+
+Base URL: `https://nex.stei.site/api`; documentation: `https://nex.stei.site/api/docs`; repository: `https://github.com/adhsuch/LangkahBelajar`; downloadable course document: `https://nex.stei.site/api/README.pdf`.
+
+Register these URLs in the class API Registry and submit the service URL, repository URL, and README.pdf as requested by the course deck. Registry publication and real partner integration are separate checks and must be recorded only after they are verified.

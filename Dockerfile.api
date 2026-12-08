@@ -9,6 +9,7 @@ COPY apps/api/package.json apps/api/package.json
 COPY apps/integration/package.json apps/integration/package.json
 COPY apps/provider-sim/package.json apps/provider-sim/package.json
 COPY apps/web/package.json apps/web/package.json
+COPY apps/mobile/package.json apps/mobile/package.json
 COPY packages/shared packages/shared
 COPY apps/api apps/api
 RUN npm ci --no-audit --include-workspace-root -w @langkahbelajar/api -w @langkahbelajar/shared \
@@ -23,6 +24,7 @@ COPY apps/api/package.json apps/api/package.json
 COPY apps/integration/package.json apps/integration/package.json
 COPY apps/provider-sim/package.json apps/provider-sim/package.json
 COPY apps/web/package.json apps/web/package.json
+COPY apps/mobile/package.json apps/mobile/package.json
 COPY apps/api/prisma apps/api/prisma
 RUN npm ci --no-audit --omit=dev -w @langkahbelajar/api -w @langkahbelajar/shared \
     && npm exec -w @langkahbelajar/api -- prisma generate \

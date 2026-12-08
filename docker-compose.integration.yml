@@ -22,6 +22,7 @@ services:
     depends_on:
       - provider-sim
     environment:
+      HOST: 0.0.0.0
       PORT: 4100
       INTEGRATION_API_KEY: ${INTEGRATION_API_KEY:?Set INTEGRATION_API_KEY in .env}
       MATERIAL_PROVIDER_URL: ${MATERIAL_PROVIDER_URL:-http://provider-sim:4200}

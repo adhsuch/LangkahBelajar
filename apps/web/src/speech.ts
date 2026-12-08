@@ -7,10 +7,10 @@ const CLIPS_EVENT = "lb:audio-clips-loaded";
 const clips = new Map<string, string>();
 let player: HTMLAudioElement | null = null;
 
-void fetch("/audio/id/manifest.json")
+void fetch(`${import.meta.env.BASE_URL}audio/id/manifest.json`)
   .then((response) => (response.ok ? response.json() : { clips: {} }))
   .then((manifest: { clips?: Record<string, string> }) => {
-    for (const [text, file] of Object.entries(manifest.clips ?? {})) clips.set(text, file);
+    for (const [text, file] of Object.entries(manifest.clips ?? {})) clips.set(text, file.startsWith("/audio/") ? `${import.meta.env.BASE_URL}${file.slice(1)}` : file);
   })
   .catch(() => undefined)
   .finally(() => window.dispatchEvent(new Event(CLIPS_EVENT)));

@@ -1,0 +1,579 @@
+{
+  "info": {
+    "name": "NEX LangkahBelajar API",
+    "description": "Use synthetic data. Register/login to populate the cookie jar. Fill partner_api_key locally; it is intentionally blank.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://nex.stei.site/api"
+    },
+    {
+      "key": "partner_api_key",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": ""
+    },
+    {
+      "key": "stepId",
+      "value": ""
+    },
+    {
+      "key": "skillCode",
+      "value": "READING"
+    }
+  ],
+  "item": [
+    {
+      "name": "Check API and database health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health",
+        "description": "Check API and database health"
+      }
+    },
+    {
+      "name": "Read skill metadata for a partner",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{partner_api_key}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/partner/skills",
+        "description": "Read skill metadata for a partner"
+      }
+    },
+    {
+      "name": "Register caregiver",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/auth/register",
+        "description": "Register caregiver",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"caregiver.demo@example.test\",\n  \"password\": \"example-test-password\",\n  \"displayName\": \"Pendamping Demo\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Log in caregiver",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/auth/login",
+        "description": "Log in caregiver",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"caregiver.demo@example.test\",\n  \"password\": \"example-test-password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "End current session",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/auth/logout",
+        "description": "End current session"
+      }
+    },
+    {
+      "name": "Read current caregiver",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/auth/me",
+        "description": "Read current caregiver"
+      }
+    },
+    {
+      "name": "Update caregiver display name",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/auth/me",
+        "description": "Update caregiver display name",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"displayName\": \"Pendamping Demo\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Change password and revoke other sessions",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/auth/password",
+        "description": "Change password and revoke other sessions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"currentPassword\": \"example-test-password\",\n  \"newPassword\": \"another-example-password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "List caregiver children",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/children",
+        "description": "List caregiver children"
+      }
+    },
+    {
+      "name": "Create child profile",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/children",
+        "description": "Create child profile",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nickname\": \"Anak Contoh\",\n  \"targets\": [\n    \"READING\"\n  ],\n  \"preferences\": {\n    \"audioEnabled\": true,\n    \"textSize\": \"LARGE\",\n    \"visualCues\": true,\n    \"responseMethod\": \"TAP\",\n    \"reduceMotion\": false\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Read child profile",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/children/{{id}}",
+        "description": "Read child profile"
+      }
+    },
+    {
+      "name": "Update child nickname",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/children/{{id}}",
+        "description": "Update child nickname",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nickname\": \"Anak Contoh\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Share child profile with caregiver",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/children/{{id}}/caregivers",
+        "description": "Share child profile with caregiver",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"teacher.demo@example.test\",\n  \"role\": \"TEACHER\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Read learning profile",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/children/{{id}}/learning-profile",
+        "description": "Read learning profile"
+      }
+    },
+    {
+      "name": "Update preferences, targets, or initial notes",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/children/{{id}}/learning-profile",
+        "description": "Update preferences, targets, or initial notes",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"targets\": [\n    \"READING\",\n    \"COUNTING\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "List skill codes and stages",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/skills",
+        "description": "List skill codes and stages"
+      }
+    },
+    {
+      "name": "Read per-skill child state",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/children/{{id}}/skills",
+        "description": "Read per-skill child state"
+      }
+    },
+    {
+      "name": "Create learning session",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/children/{{id}}/sessions",
+        "description": "Create learning session",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"PRACTICE\",\n  \"durationMinutes\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Read latest unfinished session",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/children/{{id}}/sessions/resumable",
+        "description": "Read latest unfinished session"
+      }
+    },
+    {
+      "name": "Read session without answer rules",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/sessions/{{id}}",
+        "description": "Read session without answer rules"
+      }
+    },
+    {
+      "name": "Start session",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "{{base_url}}/sessions/{{id}}/start",
+        "description": "Start session"
+      }
+    },
+    {
+      "name": "Pause session",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "{{base_url}}/sessions/{{id}}/pause",
+        "description": "Pause session"
+      }
+    },
+    {
+      "name": "Resume session",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "{{base_url}}/sessions/{{id}}/resume",
+        "description": "Resume session"
+      }
+    },
+    {
+      "name": "Stop and save session state",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "{{base_url}}/sessions/{{id}}/stop",
+        "description": "Stop and save session state"
+      }
+    },
+    {
+      "name": "Submit step result; requires Idempotency-Key",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/sessions/{{id}}/steps/{{stepId}}/results",
+        "description": "Submit step result; requires Idempotency-Key",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answer\": {\n    \"type\": \"choice\",\n    \"value\": \"A\"\n  },\n  \"supportUsed\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Advance to next step",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/sessions/{{id}}/steps/{{stepId}}/advance",
+        "description": "Advance to next step"
+      }
+    },
+    {
+      "name": "Read per-skill progress",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/children/{{id}}/progress",
+        "description": "Read per-skill progress"
+      }
+    },
+    {
+      "name": "Read progress and history for a skill",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/children/{{id}}/progress/{{skillCode}}",
+        "description": "Read progress and history for a skill"
+      }
+    },
+    {
+      "name": "Review mastery recommendation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/children/{{id}}/progress/{{skillCode}}/review",
+        "description": "Review mastery recommendation",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"KEEP_PRACTICING\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Read routine",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/children/{{id}}/routines",
+        "description": "Read routine"
+      }
+    },
+    {
+      "name": "Update routine",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/children/{{id}}/routines",
+        "description": "Update routine",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"days\": [\n    1,\n    2,\n    3,\n    4,\n    5\n  ],\n  \"time\": \"16:00\",\n  \"durationMinutes\": 10,\n  \"breakMinutes\": 2,\n  \"remindersEnabled\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "List caregiver notes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/children/{{id}}/notes",
+        "description": "List caregiver notes"
+      }
+    },
+    {
+      "name": "Create caregiver note",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/children/{{id}}/notes",
+        "description": "Create caregiver note",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"body\": \"Catatan latihan sintetis.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Read session summaries",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/children/{{id}}/summaries",
+        "description": "Read session summaries"
+      }
+    },
+    {
+      "name": "List materials by skill, level, or format",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/materials?skill=READING&level=1",
+        "description": "List materials by skill, level, or format"
+      }
+    },
+    {
+      "name": "List valid stored materials",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/materials/stored",
+        "description": "List valid stored materials"
+      }
+    },
+    {
+      "name": "List activities without answer rules",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/activities?skill=READING&level=1",
+        "description": "List activities without answer rules"
+      }
+    },
+    {
+      "name": "Read provider reachability and cache status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/integrations/status",
+        "description": "Read provider reachability and cache status"
+      }
+    }
+  ]
+}

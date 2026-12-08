@@ -87,7 +87,7 @@ function ChildLayout() {
   return (
     <div className="shell">
       <header className="topbar">
-        <NavLink to="/" className="brand" aria-label="LangkahBelajar, daftar anak"><img src="/icon.svg" alt="" width="32" height="32" /> LangkahBelajar</NavLink>
+        <NavLink to="/" className="brand" aria-label="LangkahBelajar, daftar anak"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="32" height="32" /> LangkahBelajar</NavLink>
         <ChildSwitcher current={data.child} />
       </header>
       <nav className="tabs" aria-label="Menu utama">
@@ -108,7 +108,7 @@ export function App() {
   return (
     <AuthProvider>
       <VoiceNotice />
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "") || "/"}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />

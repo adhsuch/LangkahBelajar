@@ -13,3 +13,5 @@ e2e
 **/*.dump
 README.pdf
 session.cookies
+
+**/.expo

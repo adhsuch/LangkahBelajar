@@ -1,0 +1,7 @@
+# Course-managed origins are localhost:80 (API) and localhost:1122 (aaPanel).
+# Host networking lets the connector reach both existing host listeners.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.course.yml --profile public up -d
+services:
+  tunnel:
+    network_mode: host
+    command: tunnel --no-autoupdate --protocol http2 run

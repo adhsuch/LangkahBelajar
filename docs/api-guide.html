@@ -1,0 +1,18 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panduan API NEX</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:900px;margin:32px auto;padding:0 20px;color:#111;background:#fff}a{color:#111}pre{white-space:pre-wrap;border:1px solid #111;padding:14px}h1{font-size:28px}h2{font-size:21px}</style></head><body>
+<h1>Panduan akses API LangkahBelajar — NEX</h1>
+<p>Ibrahim Ferizarizqi Permana (18224120) · Adham Sachadeva Purwadi (18224030)</p>
+<p><a href="/api/docs">Swagger UI</a> · <a href="/api/openapi.json">Kontrak OpenAPI</a> · <a href="/api/postman.json">Koleksi Postman</a> · <a href="/api/README.pdf?v=20261208">README.pdf lengkap</a></p>
+<h2>Menggunakan aplikasi</h2><p><a href="/api/app/">Buka LangkahBelajar</a>, pilih Daftar, buat akun pendamping sintetis, tambahkan profil anak, lalu mulai latihan. Untuk ponsel dengan Expo Go SDK 58, buka <a href="/api/expo-go">halaman QR Expo Go</a>. Sesi Expo memerlukan Metro tetap berjalan. Panduan dan QR lengkap tersedia di README.pdf.</p><h2>Untuk kelompok partner</h2><p>Hubungi anggota NEX melalui kanal kelas untuk meminta API key sendiri. Sebutkan nama kelompok dan scope <code>skills:read</code>. Key hanya membaca metadata keterampilan melalui <code>GET /api/partner/skills</code>; tidak membuka data anak. Isi key di Authorize → PartnerKey pada Swagger, atau variabel <code>partner_api_key</code> dalam Postman. Jangan menaruh key nyata di Registry, Git, atau dokumen publik.</p>
+<pre>curl -i https://nex.stei.site/api/partner/skills \
+  -H "X-API-Key: $PARTNER_API_KEY"</pre>
+<h2>Akun dan data uji</h2><p>Buat akun sintetis dengan email unik melalui <code>POST /api/auth/register</code>. Body JSON berisi <code>email</code>, <code>password</code> (10–128 karakter), dan <code>displayName</code>. Login memakai <code>POST /api/auth/login</code>. Gunakan data anak fiktif. Tidak ada password demo bersama yang dipublikasikan.</p>
+<pre>{
+  "email": "pendamping-unik@example.test",
+  "password": "example-test-password",
+  "displayName": "Pendamping Contoh"
+}</pre>
+<p>API mengirim cookie sesi HttpOnly dan Secure. Postman menyimpannya dalam cookie jar. Dalam curl, gunakan <code>-c session.cookies</code> saat login dan <code>-b session.cookies</code> untuk request berikutnya. Swagger pada origin yang sama dapat memakai sesi browser; apabila cookie dibatasi browser, pakai Postman atau contoh curl pada PDF. Jangan mencoba mengisi header Cookie lewat JavaScript.</p>
+<h2>Langkah menggunakan Postman</h2><ol><li>Impor koleksi dari tautan di atas.</li><li>Biarkan <code>base_url</code> bernilai <code>https://nex.stei.site/api</code>.</li><li>Jalankan Register/Login untuk akses pendamping; isi <code>partner_api_key</code> secara lokal untuk akses partner.</li><li>Isi <code>id</code>, <code>stepId</code>, dan <code>skillCode</code> dari respons API. Parameter skill dan level wajib untuk katalog.</li></ol>
+<h2>Aturan respons</h2><p>Request body dibatasi 32 KiB. Data anak memerlukan hubungan pendamping-anak. Record yang tidak tersedia atau tidak boleh dibaca memberi 404. Pengiriman hasil latihan memerlukan <code>Idempotency-Key</code> 8–128 karakter; payload berbeda dengan key yang sama memberi 409. Lihat detail setiap endpoint pada Swagger.</p>
+<h2>Registry dan pengumpulan</h2><p>k02-NEX sudah tercatat di Registry kelas dengan tautan <code>https://nex.stei.site/api/docs</code> (diperiksa 7 Desember 2026). Tautan repositori: <a href="https://github.com/adhsuch/LangkahBelajar">adhsuch/LangkahBelajar</a>. Untuk pengumpulan Tugas 2, sertakan URL layanan, URL repo, dan README.pdf. Repositori privat memerlukan akses untuk penilai.</p>
+</body></html>

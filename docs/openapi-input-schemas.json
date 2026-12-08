@@ -1,0 +1,965 @@
+{
+  "accountUpdateSchema": {
+    "type": "object",
+    "properties": {
+      "displayName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      }
+    },
+    "required": [
+      "displayName"
+    ],
+    "additionalProperties": false
+  },
+  "activitySchema": {
+    "type": "object",
+    "properties": {
+      "activityId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "version": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 30
+      },
+      "skillCode": {
+        "type": "string",
+        "enum": [
+          "READING",
+          "WRITING",
+          "COUNTING",
+          "INSTRUCTIONS",
+          "ENGAGEMENT",
+          "ROUTINE"
+        ]
+      },
+      "level": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "steps": {
+        "minItems": 1,
+        "maxItems": 5,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "instruction": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "visual": {
+              "type": "string",
+              "maxLength": 20
+            }
+          },
+          "required": [
+            "instruction"
+          ]
+        }
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "choice",
+              "order",
+              "trace",
+              "paper",
+              "done"
+            ]
+          },
+          "options": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "target": {
+            "type": "string",
+            "maxLength": 10
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "example": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "hint": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "answerRule": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "exact"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "ordered"
+              },
+              "values": {
+                "minItems": 2,
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "type",
+              "values"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "completion"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "caregiver_confirmation"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        ]
+      }
+    },
+    "required": [
+      "activityId",
+      "version",
+      "skillCode",
+      "level",
+      "title",
+      "steps",
+      "response",
+      "answerRule"
+    ]
+  },
+  "answerRuleSchema": {
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "exact"
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "type",
+          "value"
+        ]
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "ordered"
+          },
+          "values": {
+            "minItems": 2,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "type",
+          "values"
+        ]
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "completion"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "caregiver_confirmation"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    ]
+  },
+  "answerSchema": {
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "choice"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "type",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "order"
+          },
+          "values": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        },
+        "required": [
+          "type",
+          "values"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "completed"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "caregiver_confirmed"
+          },
+          "confirmed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "confirmed"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "catalogQuerySchema": {
+    "type": "object",
+    "properties": {
+      "skill_code": {
+        "type": "string",
+        "enum": [
+          "READING",
+          "WRITING",
+          "COUNTING",
+          "INSTRUCTIONS",
+          "ENGAGEMENT",
+          "ROUTINE"
+        ]
+      },
+      "level": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "TEXT",
+          "VISUAL",
+          "AUDIO"
+        ]
+      }
+    },
+    "required": [
+      "skill_code",
+      "level"
+    ],
+    "additionalProperties": false
+  },
+  "childCreateSchema": {
+    "type": "object",
+    "properties": {
+      "nickname": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 30
+      },
+      "targets": {
+        "minItems": 1,
+        "maxItems": 6,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "READING",
+            "WRITING",
+            "COUNTING",
+            "INSTRUCTIONS",
+            "ENGAGEMENT",
+            "ROUTINE"
+          ]
+        }
+      },
+      "preferences": {
+        "type": "object",
+        "properties": {
+          "audioEnabled": {
+            "type": "boolean"
+          },
+          "textSize": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "LARGE",
+              "XLARGE"
+            ]
+          },
+          "visualCues": {
+            "type": "boolean"
+          },
+          "responseMethod": {
+            "type": "string",
+            "enum": [
+              "TAP",
+              "CAREGIVER_ASSISTED"
+            ]
+          },
+          "reduceMotion": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "audioEnabled",
+          "textSize",
+          "visualCues",
+          "responseMethod",
+          "reduceMotion"
+        ],
+        "additionalProperties": false
+      },
+      "initialNotes": {
+        "type": "string",
+        "maxLength": 500
+      }
+    },
+    "required": [
+      "nickname",
+      "targets",
+      "preferences"
+    ],
+    "additionalProperties": false
+  },
+  "childUpdateSchema": {
+    "type": "object",
+    "properties": {
+      "nickname": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 30
+      }
+    },
+    "required": [
+      "nickname"
+    ],
+    "additionalProperties": false
+  },
+  "learningProfileUpdateSchema": {
+    "type": "object",
+    "properties": {
+      "preferences": {
+        "type": "object",
+        "properties": {
+          "audioEnabled": {
+            "type": "boolean"
+          },
+          "textSize": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "LARGE",
+              "XLARGE"
+            ]
+          },
+          "visualCues": {
+            "type": "boolean"
+          },
+          "responseMethod": {
+            "type": "string",
+            "enum": [
+              "TAP",
+              "CAREGIVER_ASSISTED"
+            ]
+          },
+          "reduceMotion": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "targets": {
+        "minItems": 1,
+        "maxItems": 6,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "READING",
+            "WRITING",
+            "COUNTING",
+            "INSTRUCTIONS",
+            "ENGAGEMENT",
+            "ROUTINE"
+          ]
+        }
+      },
+      "initialNotes": {
+        "type": "string",
+        "maxLength": 500
+      }
+    },
+    "additionalProperties": false
+  },
+  "loginSchema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "maxLength": 254,
+        "format": "email",
+        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+      },
+      "password": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      }
+    },
+    "required": [
+      "email",
+      "password"
+    ],
+    "additionalProperties": false
+  },
+  "masteryReviewSchema": {
+    "type": "object",
+    "properties": {
+      "decision": {
+        "type": "string",
+        "enum": [
+          "ADVANCE",
+          "KEEP_PRACTICING"
+        ]
+      }
+    },
+    "required": [
+      "decision"
+    ],
+    "additionalProperties": false
+  },
+  "materialFormatSchema": {
+    "type": "string",
+    "enum": [
+      "TEXT",
+      "VISUAL",
+      "AUDIO"
+    ]
+  },
+  "materialSchema": {
+    "type": "object",
+    "properties": {
+      "materialId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "version": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 30
+      },
+      "skillCode": {
+        "type": "string",
+        "enum": [
+          "READING",
+          "WRITING",
+          "COUNTING",
+          "INSTRUCTIONS",
+          "ENGAGEMENT",
+          "ROUTINE"
+        ]
+      },
+      "level": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "TEXT",
+          "VISUAL",
+          "AUDIO"
+        ]
+      },
+      "mediaUrl": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20000
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    },
+    "required": [
+      "materialId",
+      "version",
+      "skillCode",
+      "level",
+      "format",
+      "mediaUrl",
+      "title"
+    ]
+  },
+  "noteCreateSchema": {
+    "type": "object",
+    "properties": {
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      },
+      "skillCode": {
+        "type": "string",
+        "enum": [
+          "READING",
+          "WRITING",
+          "COUNTING",
+          "INSTRUCTIONS",
+          "ENGAGEMENT",
+          "ROUTINE"
+        ]
+      },
+      "sessionId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+    },
+    "required": [
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "passwordChangeSchema": {
+    "type": "object",
+    "properties": {
+      "currentPassword": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "newPassword": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 128
+      }
+    },
+    "required": [
+      "currentPassword",
+      "newPassword"
+    ],
+    "additionalProperties": false
+  },
+  "preferencesSchema": {
+    "type": "object",
+    "properties": {
+      "audioEnabled": {
+        "type": "boolean"
+      },
+      "textSize": {
+        "type": "string",
+        "enum": [
+          "NORMAL",
+          "LARGE",
+          "XLARGE"
+        ]
+      },
+      "visualCues": {
+        "type": "boolean"
+      },
+      "responseMethod": {
+        "type": "string",
+        "enum": [
+          "TAP",
+          "CAREGIVER_ASSISTED"
+        ]
+      },
+      "reduceMotion": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "audioEnabled",
+      "textSize",
+      "visualCues",
+      "responseMethod",
+      "reduceMotion"
+    ],
+    "additionalProperties": false
+  },
+  "registerSchema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "maxLength": 254,
+        "format": "email",
+        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+      },
+      "password": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 128
+      },
+      "displayName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      }
+    },
+    "required": [
+      "email",
+      "password",
+      "displayName"
+    ],
+    "additionalProperties": false
+  },
+  "resultSubmitSchema": {
+    "type": "object",
+    "properties": {
+      "answer": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "choice"
+              },
+              "value": {
+                "type": "string",
+                "maxLength": 100
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "order"
+              },
+              "values": {
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              }
+            },
+            "required": [
+              "type",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "completed"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "caregiver_confirmed"
+              },
+              "confirmed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "confirmed"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "supportUsed": {
+        "default": [],
+        "maxItems": 5,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "HINT",
+            "WORKED_EXAMPLE",
+            "AUDIO",
+            "REPEAT_INSTRUCTION",
+            "VISUAL_CUE"
+          ]
+        }
+      }
+    },
+    "required": [
+      "answer"
+    ],
+    "additionalProperties": false
+  },
+  "routineUpdateSchema": {
+    "type": "object",
+    "properties": {
+      "days": {
+        "minItems": 1,
+        "maxItems": 7,
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        }
+      },
+      "time": {
+        "type": "string",
+        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+      },
+      "durationMinutes": {
+        "anyOf": [
+          {
+            "type": "number",
+            "const": 5
+          },
+          {
+            "type": "number",
+            "const": 10
+          },
+          {
+            "type": "number",
+            "const": 15
+          }
+        ]
+      },
+      "breakMinutes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+      },
+      "remindersEnabled": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "days",
+      "time",
+      "durationMinutes",
+      "breakMinutes",
+      "remindersEnabled"
+    ],
+    "additionalProperties": false
+  },
+  "sessionCreateSchema": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "default": "PRACTICE",
+        "type": "string",
+        "enum": [
+          "PRACTICE",
+          "STARTER"
+        ]
+      },
+      "durationMinutes": {
+        "default": 10,
+        "anyOf": [
+          {
+            "type": "number",
+            "const": 5
+          },
+          {
+            "type": "number",
+            "const": 10
+          },
+          {
+            "type": "number",
+            "const": 15
+          }
+        ]
+      },
+      "skillCodes": {
+        "minItems": 1,
+        "maxItems": 6,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "READING",
+            "WRITING",
+            "COUNTING",
+            "INSTRUCTIONS",
+            "ENGAGEMENT",
+            "ROUTINE"
+          ]
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "shareChildSchema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "maxLength": 254,
+        "format": "email",
+        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+      },
+      "role": {
+        "type": "string",
+        "enum": [
+          "PARENT",
+          "TEACHER"
+        ]
+      }
+    },
+    "required": [
+      "email",
+      "role"
+    ],
+    "additionalProperties": false
+  },
+  "skillCodeSchema": {
+    "type": "string",
+    "enum": [
+      "READING",
+      "WRITING",
+      "COUNTING",
+      "INSTRUCTIONS",
+      "ENGAGEMENT",
+      "ROUTINE"
+    ]
+  },
+  "supportSchema": {
+    "type": "string",
+    "enum": [
+      "HINT",
+      "WORKED_EXAMPLE",
+      "AUDIO",
+      "REPEAT_INSTRUCTION",
+      "VISUAL_CUE"
+    ]
+  }
+}

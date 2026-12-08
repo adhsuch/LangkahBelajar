@@ -23,7 +23,7 @@ export function ChildrenPage() {
     return (
       <main className="welcome">
         <section className="welcome-hero">
-          <p className="auth-brand"><img src="/icon.svg" alt="" width="36" height="36" /> LangkahBelajar</p>
+          <p className="auth-brand"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="36" height="36" /> LangkahBelajar</p>
           <h1>Halo, {user?.displayName}. Ayo siapkan langkah pertama.</h1>
           <p>Dalam 2 menit, Anda bisa menyiapkan latihan yang sesuai dengan cara belajar anak.</p>
           <Engklek size="lg" label="Langkah menyiapkan profil" tiles={tiles} />
@@ -43,7 +43,7 @@ export function ChildrenPage() {
 
   return (
     <main className="page page-full">
-      <p className="auth-brand dark"><img src="/icon.svg" alt="" width="32" height="32" /> LangkahBelajar</p>
+      <p className="auth-brand dark"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="32" height="32" /> LangkahBelajar</p>
       <h1>Siapa yang belajar hari ini?</h1>
       <ErrorNotice error={error} />
       <ul className="child-list">
@@ -106,7 +106,7 @@ export function NewChildPage() {
   return (
     <main className="wizard">
       <div className="wizard-rail">
-        <p className="auth-brand"><img src="/icon.svg" alt="" width="36" height="36" /> LangkahBelajar</p>
+        <p className="auth-brand"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="36" height="36" /> LangkahBelajar</p>
         <div className="wizard-top">
           {step === 0 ? (
             <Link className="icon-button" to="/" aria-label="Kembali"><Icon name="back" /></Link>

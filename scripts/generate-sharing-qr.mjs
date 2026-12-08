@@ -1,0 +1,21 @@
+import QRCode from "qrcode";
+import { mkdir, writeFile, readFile } from "node:fs/promises";
+const appUrl = "https://nex.stei.site/api/app/";
+const launchUrl = "https://nex.stei.site/api/expo-go";
+await mkdir("docs/qr", { recursive: true });
+const options = { errorCorrectionLevel: "M", margin: 4, width: 360, color: { dark: "#000000", light: "#ffffff" } };
+await QRCode.toFile("docs/qr/langkahbelajar-web.png", appUrl, options);
+await QRCode.toFile("docs/qr/expo-launcher.png", launchUrl, options);
+const manifestResponse = await fetch("http://127.0.0.1:8081/", { headers: { "expo-platform": "android", accept: "application/expo+json" }, signal: AbortSignal.timeout(10000) });
+if (!manifestResponse.ok) throw new Error("Start Metro with npm run mobile:tunnel before generating its QR.");
+const manifest = await manifestResponse.json();
+const origin = new URL(manifest.launchAsset.url).origin;
+const expoUrl = origin.replace(/^https:/, "exps:").replace(/^http:/, "exp:");
+await QRCode.toFile("docs/qr/langkahbelajar-expo-go.png", expoUrl, options);
+await writeFile("docs/expo-session.json", JSON.stringify({ expoUrl, manifestUrl: origin, sdkVersion: manifest.extra.expoClient.sdkVersion, generatedAt: new Date().toISOString(), requiresRunningMetro: true, appUrl }, null, 2) + "\n");
+console.log("Web QR:", appUrl);
+console.log("Expo Go QR:", expoUrl);
+console.log("The Expo QR requires the current Metro tunnel; regenerate after restarting it.");
+
+const qrData = (await readFile("docs/qr/langkahbelajar-expo-go.png")).toString("base64");
+await writeFile("docs/expo-go.html", `<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LangkahBelajar NEX — Expo Go</title><style>body{font:18px/1.6 system-ui;max-width:700px;margin:32px auto;padding:20px;color:#111;background:white}a{color:#123c70}img{max-width:100%}</style><h1>LangkahBelajar di Expo Go</h1><ol><li>Pasang Expo Go yang mendukung SDK ${manifest.extra.expoClient.sdkVersion} di ponsel.</li><li>Android: buka Expo Go lalu Scan QR code. iPhone: pindai dengan Kamera, lalu buka di Expo Go.</li><li>Gunakan QR ini, atau tombol di bawah jika halaman dibuka di ponsel.</li></ol><img width="300" height="300" alt="QR sesi Expo Go LangkahBelajar" src="data:image/png;base64,${qrData}"><p><a href="${expoUrl}">Buka LangkahBelajar di Expo Go</a></p><p>QR Expo ini adalah sesi pengembangan. Laptop dan Metro harus tetap menyala. Sesi berubah saat tunnel dimulai ulang; operator memperbarui halaman ini sesudah menjalankan npm run qr.</p><p>Jika sesi Expo sudah berhenti, <a href="${appUrl}">buka aplikasi web LangkahBelajar</a>. Akun dan data aplikasi menggunakan API STB yang sama.</p><p>Diperbarui: ${new Date().toISOString()}. Belum diuji pada ponsel fisik. Expo Go memuat aplikasi melalui WebView, bukan APK rilis.</p><p><a href="/api/docs">Dokumentasi API</a> · <a href="/api/README.pdf?v=20261208">README.pdf</a></p></html>`);

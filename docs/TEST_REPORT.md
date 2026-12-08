@@ -53,7 +53,25 @@
 | Final gateway and resources | **PASS**. Nginx config test succeeded, the health route returned HTTP 200, and a body above 32 KiB returned HTTP 413. Podman stats showed the expected live memory limits. |
 | Base image platform manifests | **PASS**. Node, PostgreSQL, Nginx and cloudflared publish Linux amd64 and arm64 images. |
 | Persistence test | **PASS**. Backed up the database, registered a synthetic caregiver, and retrieved the identical user ID with the existing session after restarting PostgreSQL, the API and Nginx. Repeated the check on the final stack. The named volume was retained. |
-| Physical Armbian STB and public HTTPS | **PENDING**. Run the deployment checks in the README on the assigned STB and hostname. |
+| Physical Armbian STB and public HTTPS | **PARTIAL**. See the deployment check below (2026-12-01). |
+
+## Physical STB deployment check
+
+**Run date:** 2026-12-01. Target: Armbian `aarch64` STB at `192.168.137.196`; Docker data and the database volume are on the SanDisk XFS partition.
+
+| Check | Result |
+|---|---|
+| Existing database and API containers | **PASS**. Both remained healthy; the existing database volume was not removed or reset. |
+| Nginx gateway | **PASS**. Running healthy with only `127.0.0.1:8080` published. |
+| `GET http://127.0.0.1:8080/api/health` | **PASS**, HTTP 200 `{"status":"ok"}`. |
+| `GET http://127.0.0.1:8080/api/docs` | **PASS**, HTTP 200. Static API reference served by the gateway. |
+| Database/session persistence | **PASS**. Registered a disposable synthetic caregiver; its database row and existing authenticated session both survived a PostgreSQL container restart. The test account was then removed. |
+| `GET https://nex.stei.site/api/docs` | **FAIL**, HTTP 502 with the Cloudflare connector active. The tunnel is Healthy, but the public request does not reach the API. |
+| Cloudflare route configuration | **PASS**. `nex.stei.site`, path regex `^/api/.*`, service URL `http://gateway:80`. |
+| Tunnel connector | **PASS**. Compose tunnel container is running and the Cloudflare dashboard shows one active, Healthy replica. The separate host `cloudflared` service remains stopped and disabled to avoid a duplicate connector. |
+| DNS zone visibility | **BLOCKED**. The signed-in Cloudflare account has no managed zones listed; the `stei.site` DNS record target cannot be inspected or changed from this account. |
+
+The STB's internal system filesystem is nearly full (about 3.7 MiB free after removing archived system journals). The app data and database remain on the external SanDisk volume, which has about 2.9 GiB free. No Docker volumes were pruned or removed. The STB network namespace can reach `gateway:80` and receive HTTP 200, so the remaining 502 is outside that direct origin check; check the assigned hostname's DNS/custom-hostname association with the owner of the `stei.site` zone.
 
 ## Known issue
 
@@ -102,3 +120,83 @@ npm test
 npm run build
 npm run test:e2e
 ```
+
+
+## STB connection and course tunnel follow-up — 2026-12-07
+
+- SSH to `192.168.137.196` succeeded. STB outbound ping to `1.1.1.1` returned two replies without packet loss.
+- Host HTTP port 80 and gateway port 8080 returned HTTP 200 for API documentation. Port 1122 returned a panel redirect; it is not the API origin.
+- Cleared downloaded apt package cache, restoring about 76 MiB initially on the full system filesystem. No application data or Docker volumes were removed.
+- The original course token belongs to tunnel `71b7cb89-c16f-4ac7-b564-fc043c868810`, account `38acd5975cf4424e1c9b45b1a8129404`. The previously configured personal tunnel is a different tunnel/account. Tokens remain private on the STB.
+- Added `docker-compose.course.yml`: the connector shares Nginx's network namespace so the existing course-managed `http://localhost:80` route reaches the gateway. Its memory limit is 128 MiB, CPU limit 0.25, and restart policy is `unless-stopped`. Four HTTP/2 edge connections registered.
+- Public `/api/docs` returned HTTP 200 in the browser and in some curl requests, but repeated requests still returned HTTP 502. This is NOT a stable public deployment. During failed requests, the active connector had zero origin request errors and no corresponding new proxied requests; the responsible upstream route/replica has not been confirmed.
+- The logged-in personal Cloudflare account cannot open the course tunnel: the dashboard reports that the page may not exist or the account lacks permission. Access to the course account is needed to inspect its replicas and hostname configuration.
+- A temporary Quick Tunnel was attempted; its generated hostname returned NXDOMAIN. The temporary container was then stopped and removed.
+- Opened an SSH forward on the Fedora laptop: `http://127.0.0.1:18080/api/docs` and `/api/health` both returned HTTP 200. This access depends on the laptop–STB connection and SSH forward.
+- Enabled `langkahbelajar-stack.service` for automatic Compose startup with the course override; a full STB reboot was not performed.
+- Compose validation passed. Required npm checks were attempted but could not run because `npm` is not installed in the current laptop environment; their previous passing results are historical.
+
+
+## Latest course origin verification — 2026-12-07
+
+This section records the latest origin configuration; intermittent public-routing errors remain unresolved.
+
+- User-provided class settings confirmed two origins on the STB: `http://localhost:80` for `^/api(/.*)?$`, and `https://localhost:1122` for aaPanel.
+- Changed the course connector override from the gateway network namespace to host networking. Both course-managed localhost origins now resolve to the host listeners. Host Nginx forwards the API to the container gateway. No Cloudflare account settings or credentials were changed in this step.
+- Public API docs, health, and OpenAPI JSON: an initial nine of nine requests returned HTTP 200. Public docs and aaPanel login were also confirmed in Brave with valid public HTTPS. A later 20-request check using a full browser user agent returned 18 HTTP 200 and two HTTP 502 responses (one docs, one OpenAPI); health and aaPanel each passed five of five. Public availability remains intermittent; do not interpret the initial successful batch as a stability guarantee.
+- aaPanel entrance: **PASS**, `https://nex.stei.site/aapanel` returned HTTP 200 with the aaPanel title and password field. Simple curl probes initially returned 404; a browser user agent and the actual browser loaded the login page successfully. The panel's security entrance and authentication remain enabled.
+- Restarted the course connector container, then confirmed public access again. API, database, and gateway remained healthy. A full STB reboot has not been performed.
+- The class connector remains limited to 128 MiB and 0.25 CPU with `unless-stopped` restart policy. The stack startup unit is enabled.
+- The current STB Internet connection depends on the Fedora laptop's Ethernet sharing. Public access requires that connection and the STB to remain running.
+- No new npm checks were run for this deployment-only change; checks attempted earlier in this session were blocked because npm is absent on the laptop.
+
+
+## PPT API documentation completion — 2026-12-07
+
+- Added self-contained Swagger UI 5.18.2 at `/api/docs`, plus `/api/guide`, `/api/openapi.json`, `/api/postman.json`, and `/api/README.pdf?v=20261207`. Vendored UI assets were retrieved from the official npm package with integrity verification; the final HTML embeds the UI assets and contract to avoid partial rendering when a separate asset fetch fails.
+- OpenAPI 3.1 structural validation passed. All 38 operations have documented success/error responses; all 13 JSON request bodies include schemas and valid examples. Input schemas were exported from the shared Zod validators. Path, query, cookie, API-key, and idempotency-header parameters are described.
+- `scripts/verify-docs-runtime.cjs`: **22/22 PASS** in the actual API container. Covers synthetic registration/login/logout, Secure+HttpOnly cookies, private authorization, skills, child/profile/progress/routine/note responses, password-change status, valid API key, invalid key (401), missing scope (403), and revoked key (401). Only verification-created records were removed.
+- **18 observed response samples** validated against their OpenAPI schemas. All documented request examples satisfy their request schemas. No full learning-session journey was rerun in this documentation follow-up.
+- Production `COOKIE_SECURE=true` was applied after backing up the existing database to private SanDisk storage. API, database, and gateway are healthy; Nginx config test and Compose validation passed. No database schema change or volume reset was made.
+- Swagger was visually inspected in Brave. Its public GET `/health` Try it out returned HTTP 200 with `{"status":"ok"}`. Screenshots are in `docs/screenshots/`.
+- README.pdf was regenerated as five A4 pages in Indonesian with plain black text, code in 1x1 tables, group names/NIMs, architecture, endpoints, access instructions, request examples, verification limits, and original-color screenshots. All five rendered pages were visually inspected.
+- Registry verification (read-only): k02-NEX already has `https://nex.stei.site/api/docs` at row 37 in Anggota & Jadwal and Mapping. Tracker row 38 lists SET H with k02-NusaJejak and k02-Senandika Sunyi. No spreadsheet edits were made.
+- Separate `skills:read` keys for those two groups were created, individually verified HTTP 200, and stored privately outside the repository. No real key is embedded in OpenAPI, Postman, PDF, screenshots, or this report. Keys have not been sent to anyone.
+- Final public checks: docs, health, OpenAPI, Postman, and guide returned HTTP 200. The unversioned PDF URL returned HTTP 502 twice; the versioned PDF URL returned HTTP 200 and its SHA-256 matched the local artifact exactly. Intermittent public 502 responses remain an external delivery limitation, and aaPanel's post-login asset failures have not been declared fixed.
+- Full npm checks could not run on the laptop because npm is absent. Targeted contract, runtime, browser, Nginx, and deployment checks above were actually executed. Changes are deployed to the STB but are not committed/pushed to GitHub in this follow-up.
+
+## App, Expo Go, and final publication verification — 2026-12-08
+
+This section supersedes the earlier laptop/npm-unavailable status. Node 24.22.3 and npm were restored in a user-local tool directory; no system Node replacement was needed.
+
+| Command / verification | Actual result |
+|---|---|
+| `npm run typecheck` | Exit 0, including Expo workspace |
+| `npm run lint` | Exit 0 |
+| `npm test` | Exit 0: 51 API tests and 15 integration tests |
+| `npm run build` | Exit 0: API, integration, provider, and web |
+| `npm run test:e2e` | Exit 0: 22/22 browser journeys on desktop/mobile viewports using installed Brave |
+| `npm run build:stb` | Exit 0: `/api/app/` base path, embedded JS/CSS/icon |
+| `expo install --check` in mobile workspace | Dependencies are up to date for SDK 58 |
+| Expo public Android manifest | HTTP 200, runtime `exposdk:58.0.0` |
+| Expo public Android Metro bundle | HTTP 200, 3,966,485 bytes; requested with `Expo-Platform: android` |
+| Production browser journey | Synthetic registration, child creation, session creation/start, and a correct response saved successfully; screenshots show the actual public STB app |
+| Compose configuration | Valid, using base + course + demo overrides |
+| STB containers | API, DB, gateway, integration, and provider healthy; tunnel running. Limits observed using `docker stats --no-stream` |
+| Restart persistence | Entire six-container stack restarted. MD5 of ordered session IDs, session count, and exercise-result count matched before/after; no volumes removed |
+| Local health after restart | HTTP 200, `{"status":"ok"}` at `127.0.0.1:8080/api/health` |
+| Course document | Eight A4 pages, plain black text, code in 1x1 tables, original-color screenshots, stable web and Expo-launcher QR; rendered pages visually inspected |
+
+The tests use a dedicated `langkahbelajar_verify_20261207_expo` database, not the production database. An overlapping restart interrupted an earlier E2E run and changed the Docker DB address behind its SSH forward. The forward was corrected and the complete E2E suite rerun successfully. No application change was required for that interruption.
+
+The optional `docker-compose.demo.yml` runs the integration adapter (96 MiB, 0.25 CPU) and synthetic provider (64 MiB, 0.25 CPU) on the STB private bridge. No additional ports are published. Total declared limits are 864 MiB and 2 CPU. This supplies demonstration exercises; it is NOT a completed integration with the two assigned groups and is NOT the final Tugas 3 deployment outside the STB.
+
+Expo is a WebView wrapper, not native stack/tab screens or a release APK. Physical phone scanning, on-device speech/accessibility, a signed Android release, real partner integrations and the required video are not verified. `COURSE_CHECKLIST.md` maps these gaps to the deck. The stable PDF QR opens the Expo launcher, so a printed document can follow future Metro sessions without embedding an expired session URL. The direct Expo PNG in the README must be regenerated after restarting Metro.
+
+Public HTTP 502 errors have occurred intermittently in the course-managed route. A successful current sample or browser flow is not a guarantee of continuous availability. STB internet still depends on Fedora Ethernet sharing; Metro is only required for the Expo development entry point, not the web frontend or demo catalog.
+
+Final app-shell correction: the first Node inlining implementation interpreted JavaScript replacement-string tokens (`$&` and related tokens), which the public browser exposed as code text. Replacements now use callbacks, and `build:stb` parses the actual embedded module with Node's syntax checker before writing the HTML. The corrected shell was redeployed and browser execution rechecked. The temporary synthetic account, child, session, and response created for the public browser walkthrough were subsequently removed; existing user data was retained.
+
+Final public sample on 2026-12-08: health, docs, app shell, and Expo launcher returned HTTP 200. Both PDF URLs returned Cloudflare HTTP 502 on the initial requests and a second query-string retry. The same two files returned HTTP 200 directly through the STB gateway. Failed public PDF requests were absent from the gateway log. The local/GitHub PDF artifacts remain available; public PDF delivery must not be reported as passed. An extensionless alias probe returned 404 and was not retained.
+
+Publication review found no Critical issues. The two Important review findings were corrected: clean deployment now requires a frontend build before gateway startup, and the PDF uses the stable Expo launcher QR. Staged-file comparison found zero matches for the actual STB database password, integration key, or tunnel token; private environment files are ignored. `.env` has no recorded Git history.
