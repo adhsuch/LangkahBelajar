@@ -55,7 +55,7 @@ Integrasi demo | 96 MiB | 0,25
 Provider sintetis | 64 MiB | 0,25
 Total | 864 MiB | 2
 
-Route tunnel kelas mengarah ke http://localhost:80 untuk /api dan https://localhost:1122 untuk aaPanel. Karena kedua alamat itu milik STB, connector memakai jaringan host melalui docker-compose.course.yml. API dan database tetap memakai bridge privat. aaPanel dibuka lewat https://nex.stei.site/aapanel.
+Route tunnel kelas mengarah ke http://localhost:80 untuk /api dan https://localhost:1122 untuk aaPanel. Karena kedua alamat itu milik STB, connector memakai jaringan host melalui docker-compose.course.yml. API dan database tetap memakai bridge privat. aaPanel dibuka lewat https://nex.stei.site/aapanel. Jalankan connector NEX hanya di STB. Connector duplikat di Fedora, yang tidak memiliki origin pada port 80, terbukti menyebabkan sebagian respons publik 502; nonaktifkan cloudflared.service laptop dengan autentikasi admin.
 
 
 ---

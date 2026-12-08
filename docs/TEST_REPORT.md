@@ -200,3 +200,10 @@ Final app-shell correction: the first Node inlining implementation interpreted J
 Final public sample on 2026-12-08: health, docs, app shell, and Expo launcher returned HTTP 200. Both PDF URLs returned Cloudflare HTTP 502 on the initial requests and a second query-string retry. The same two files returned HTTP 200 directly through the STB gateway. Failed public PDF requests were absent from the gateway log. The local/GitHub PDF artifacts remain available; public PDF delivery must not be reported as passed. An extensionless alias probe returned 404 and was not retained.
 
 Publication review found no Critical issues. The two Important review findings were corrected: clean deployment now requires a frontend build before gateway startup, and the PDF uses the stable Expo launcher QR. Staged-file comparison found zero matches for the actual STB database password, integration key, or tunnel token; private environment files are ignored. `.env` has no recorded Git history.
+
+
+## Duplicate connector root cause — 2026-12-08
+
+Further local inspection identified Fedora PID 1440, `/usr/bin/cloudflared`, managed by enabled system `cloudflared.service`. Its journal identifies the same class tunnel (`71b7cb89-c16f-4ac7-b564-fc043c868810`). The laptop has no listener on 80/1122. Journal entries exactly match the failed public requests for `/api/README.pdf`, `/api/testing.pdf`, and `/api/health`, with `dial tcp [::1]:80: connect: connection refused`. This establishes a duplicate laptop connector as the source of those 502 responses; the earlier suspected external-replica explanation is superseded by this evidence.
+
+Stopping/disabling that system unit was attempted, but Fedora administrator authentication was unavailable and the request timed out. The user was asked to run `sudo systemctl disable --now cloudflared` locally and enter the laptop password in the terminal. At this point the duplicate was still active/enabled; the fix cannot be marked complete before its state and public requests are reverified. The STB connector remains running and healthy at its origin.

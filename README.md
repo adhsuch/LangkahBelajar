@@ -280,3 +280,17 @@ Laporan pengujian yang dapat dikumpulkan: [Laporan_Testing.pdf](docs/Laporan_Tes
 ## Verification on 2026-12-08
 
 Typecheck, lint, 51 API tests, 15 integration tests, production build, and 22 browser E2E tests passed on the laptop against a dedicated test database. The Expo SDK dependency check passed, and the public Android manifest and Metro bundle returned HTTP 200. No physical phone or release APK test is claimed. See [TEST_REPORT](docs/TEST_REPORT.md) for deployment and availability limits. The private GitHub repository requires collaborator access; scanning the application QR does not require GitHub access.
+
+## Avoid duplicate course connectors
+
+Run the course connector only on the STB. On 2026-12-08, Fedora's `cloudflared.service` was also connected to tunnel `71b7cb89-c16f-4ac7-b564-fc043c868810`. Requests distributed to that laptop failed because it had no listener on localhost ports 80/1122. Its journal recorded the exact failing NEX PDF/health requests. This explains intermittent public 502 despite a healthy STB.
+
+On Fedora, stop and disable that duplicate (administrator authentication is required):
+
+```sh
+sudo systemctl disable --now cloudflared
+systemctl is-active cloudflared
+systemctl is-enabled cloudflared
+```
+
+Expected laptop states are `inactive` and `disabled`; keep the STB's Compose tunnel running. Then repeat public health, app, docs, and PDF checks. No Cloudflare dashboard or class DNS change is required for this correction.
