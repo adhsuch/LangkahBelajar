@@ -1,5 +1,5 @@
 import { accountUpdateSchema, loginSchema, passwordChangeSchema, registerSchema } from "@langkahbelajar/shared";
-import { Router, type Response } from "express";
+import { Router, type Request, type Response } from "express";
 import { rateLimit } from "express-rate-limit";
 import { config } from "../../lib/config";
 import { AppError } from "../../lib/errors";
@@ -20,10 +20,12 @@ export const authLimiter = rateLimit({
 const cookieOptions = { httpOnly: true, sameSite: "strict", secure: config.COOKIE_SECURE, path: "/" } as const;
 const ttlMs = config.SESSION_TTL_HOURS * 60 * 60 * 1000;
 
-async function startSession(res: Response, userId: string) {
+// The token goes in the body only for the native app (X-Client: mobile); browsers keep it in the httpOnly cookie.
+async function startSession(req: Request, res: Response, userId: string) {
   const token = newToken();
   await prisma.authSession.create({ data: { tokenHash: hashToken(token), userId, expiresAt: new Date(Date.now() + ttlMs) } });
   res.cookie(SESSION_COOKIE, token, { ...cookieOptions, maxAge: ttlMs });
+  return req.get("x-client") === "mobile" ? { token } : {};
 }
 
 const publicUser = (user: { id: string; email: string; displayName: string }) => ({ id: user.id, email: user.email, displayName: user.displayName });
@@ -33,8 +35,8 @@ identityRouter.post("/auth/register", authLimiter, async (req, res) => {
   const passwordHash = await hashPassword(input.password);
   try {
     const user = await prisma.user.create({ data: { email: input.email, displayName: input.displayName, passwordHash } });
-    await startSession(res, user.id);
-    res.status(201).json({ user: publicUser(user) });
+    const session = await startSession(req, res, user.id);
+    res.status(201).json({ user: publicUser(user), ...session });
   } catch (error) {
     if (isUniqueViolation(error)) throw new AppError(409, "EMAIL_TAKEN", "This email is already registered");
     throw error;
@@ -49,8 +51,8 @@ identityRouter.post("/auth/login", authLimiter, async (req, res) => {
   const user = await prisma.user.findUnique({ where: { email: input.email } });
   const valid = await verifyPassword(input.password, user?.passwordHash ?? (await dummyHash));
   if (!user || !valid) throw new AppError(401, "INVALID_CREDENTIALS", "Email or password is incorrect");
-  await startSession(res, user.id);
-  res.json({ user: publicUser(user) });
+  const session = await startSession(req, res, user.id);
+  res.json({ user: publicUser(user), ...session });
 });
 
 identityRouter.post("/auth/logout", requireAuth, async (req, res) => {

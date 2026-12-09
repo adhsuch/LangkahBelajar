@@ -18,8 +18,14 @@ declare module "express-serve-static-core" {
   }
 }
 
+/** Web clients send the httpOnly cookie; the native app sends the same session token as a Bearer header. */
+export function sessionToken(req: Request): unknown {
+  const bearer = /^Bearer (\S+)$/.exec(req.get("authorization") ?? "")?.[1];
+  return bearer ?? req.cookies?.[SESSION_COOKIE];
+}
+
 export const requireAuth: RequestHandler = async (req, _res, next) => {
-  const token: unknown = req.cookies?.[SESSION_COOKIE];
+  const token = sessionToken(req);
   const session =
     typeof token === "string"
       ? await prisma.authSession.findUnique({ where: { tokenHash: hashToken(token) }, include: { user: true } })

@@ -124,6 +124,18 @@ describe("authentication", () => {
     await agent.get("/api/auth/me").expect(401);
   });
 
+  it("gives the mobile app a bearer token that works until logout, and never gives one to browsers", async () => {
+    const { email } = await caregiver();
+    const browser = await request(app).post("/api/auth/login").send({ email, password: PASSWORD }).expect(200);
+    expect(browser.body.token).toBeUndefined();
+    const login = await request(app).post("/api/auth/login").set("X-Client", "mobile").send({ email, password: PASSWORD }).expect(200);
+    const auth = `Bearer ${login.body.token as string}`;
+    await request(app).get("/api/children").set("Authorization", auth).expect(200);
+    await request(app).get("/api/auth/me").set("Authorization", "Bearer wrong-token").expect(401);
+    await request(app).post("/api/auth/logout").set("Authorization", auth).expect(204);
+    await request(app).get("/api/auth/me").set("Authorization", auth).expect(401);
+  });
+
   it("rejects an expired session", async () => {
     const { agent } = await caregiver();
     await prisma.authSession.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
