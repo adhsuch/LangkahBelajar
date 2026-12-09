@@ -207,3 +207,22 @@ Publication review found no Critical issues. The two Important review findings w
 Further local inspection identified Fedora PID 1440, `/usr/bin/cloudflared`, managed by enabled system `cloudflared.service`. Its journal identifies the same class tunnel (`71b7cb89-c16f-4ac7-b564-fc043c868810`). The laptop has no listener on 80/1122. Journal entries exactly match the failed public requests for `/api/README.pdf`, `/api/testing.pdf`, and `/api/health`, with `dial tcp [::1]:80: connect: connection refused`. This establishes a duplicate laptop connector as the source of those 502 responses; the earlier suspected external-replica explanation is superseded by this evidence.
 
 Stopping/disabling that system unit was attempted, but Fedora administrator authentication was unavailable and the request timed out. The user was asked to run `sudo systemctl disable --now cloudflared` locally and enter the laptop password in the terminal. At this point the duplicate was still active/enabled; the fix cannot be marked complete before its state and public requests are reverified. The STB connector remains running and healthy at its origin.
+
+
+## Indonesian audio completion — 2026-12-09
+
+Root cause: the local and deployed manifests both had total=73 and an empty clips object. Existing browser tests mocked a WAV and therefore did not catch the absent production pack. Added a real-MP3 regression: before supplying assets it failed because no audio playback started. The new audio:verify gate also rejected the empty manifest.
+
+Supplied all 73 existing script phrases as synthetic id-ID-GadisNeural MP3s, rate -15%, generated from the CSV read_as column using edge-tts 7.4.2 on the development machine. No child/user data was sent to the generator. Playback uses static app assets; this introduces no runtime TTS service dependency. Provenance records source/configuration fingerprints and actual generation date; changed voice/settings/source reuse is rejected before old files can be mislabeled.
+
+- All 73 MP3s decode without errors: total 307.15 seconds and 1,842,912 bytes. Manifest cache hashes and CSV coverage match.
+- npm run typecheck: PASS. npm run lint: PASS.
+- npm test: PASS, audio pack integrity plus 51 API and 15 integration tests.
+- npm run build and npm run build:stb: PASS.
+- npm run test:e2e: 26/26 PASS, including actual shipped-MP3 playback with no device voices and cached-MP3 playback after the browser goes offline, on desktop and mobile viewports. Separate empty-manifest fixtures retain device-voice fallback/error coverage.
+- Advanced the service-worker cache to v3 so existing installations fetch and cache the new pack.
+- Generation resume with changed voice: rejected as expected. Matching settings resume retained existing audio and its initial date.
+
+The audio is synthetic speech. Automated decoding/playback does not establish pronunciation or educational suitability; human listening and physical-device/WebView checks are not claimed.
+
+Production verification: deployed manifest reports 73/73. All 73 public MP3 URLs returned HTTP 200, audio/mpeg, and the expected SHA-1 content version. The public demo session was opened and Dengar instruksi clicked without the missing-audio warning. This is separate from the automated actual-playback checks; human hearing/physical phone testing remains unclaimed.

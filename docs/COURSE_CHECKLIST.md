@@ -18,3 +18,5 @@ Reference: the supplied Tugas Besar TST–PWAM deck, especially slides 14 and 20
 | Final submission | Deck deadline: 13 December 2026, 23:59 WIB. Submit the required links, APK, testing PDF, integration README.txt and video in Edunex after outstanding items are completed. |
 
 The application web QR is stable as long as the STB and its network remain online. The Expo QR changes with Metro's tunnel and requires the development process to remain running. No real credentials belong in the README, screenshots, Registry, or source control.
+
+The 2026-12-09 audio follow-up supplies 73/73 synthetic Indonesian clips, with actual MP3 decoding and online/offline browser playback coverage. Human pronunciation/educator and physical-device reviews remain outstanding. Wi-Fi/Tailscale and public NEX access passed with Ethernet disconnected after the duplicate Fedora connector was disabled.

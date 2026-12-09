@@ -1,6 +1,6 @@
 // Offline support for the app shell and stored materials. Child data is never cached here.
 const BASE = new URL(self.registration.scope).pathname;
-const CACHE = `langkahbelajar-${BASE}-v2`;
+const CACHE = `langkahbelajar-${BASE}-v3`;
 const MATERIALS = "/api/materials/stored";
 const AUDIO_MANIFEST = `${BASE}audio/id/manifest.json`;
 

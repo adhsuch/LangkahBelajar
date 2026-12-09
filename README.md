@@ -23,7 +23,7 @@ Buka **[LangkahBelajar](https://nex.stei.site/api/app/)** dari ponsel atau pinda
 4. Buka **Progres** untuk meninjau perkembangan, **Materi** untuk katalog latihan, dan **Profil** untuk pengaturan. Materi yang disimpan dapat dibuka offline; login dan penyimpanan hasil perlu internet.
 5. Di browser ponsel, gunakan **Tambahkan ke layar utama/Install app** jika ingin pintasan seperti aplikasi.
 
-Katalog saat ini memakai provider demo sintetis di STB. Ini belum membuktikan integrasi nyata dengan NusaJejak dan Senandika Sunyi. STB dan berbagi internet Ethernet laptop harus tetap menyala.
+Katalog saat ini memakai provider demo sintetis di STB. Ini belum membuktikan integrasi nyata dengan NusaJejak dan Senandika Sunyi. STB dan hotspot Wi-Fi yang dipakainya harus tetap menyala. Ethernet laptop bersifat opsional untuk pengelolaan.
 
 ### Jalankan melalui Expo Go
 
@@ -221,7 +221,11 @@ npm run api-key:create -w @langkahbelajar/api -- partner-group-name skills:read
 
 ## Add Indonesian audio
 
-The app plays its own audio files, so users do not need an Indonesian voice on their device.
+The shipped pack contains **73/73 Indonesian MP3 clips** covering the existing demo instructions, letter names, choices, counting, and audio materials. They use synthetic `id-ID-GadisNeural` speech at -15% rate. The app plays these local assets before device TTS, so the included content does not require an Indonesian system voice. Text from future providers still needs a matching clip or device voice.
+
+For users: enable audio in the child profile, then press **Dengar instruksi** or the speaker beside an answer. Reload the app once after an update; the service worker caches the audio pack for offline playback.
+
+Generation runs only on a development machine; production does not call the TTS service. Provenance is in `apps/web/public/audio/id/PROVENANCE.json`. The generator rejects reuse when voice, rate, tool version, or spoken source text differs, preserving the actual initial generation date.
 
 1. Open `docs/AUDIO_SCRIPT.csv`. Each row has the file name, the text, and how it should be read in `read_as`.
 2. Record or generate each clip and save it in `apps/web/public/audio/id` with the exact file name. MP3, M4A, and WAV are supported.
@@ -229,9 +233,10 @@ The app plays its own audio files, so users do not need an Indonesian voice on t
 
 ```powershell
 npm run audio:sync
+npm run audio:verify
 ```
 
-Run the same command after activity content changes, so the list stays current.
+Run the same commands after activity content changes, so the list stays current. To generate a fresh pack on a development machine, install `edge-tts==7.4.2` and run `python3 scripts/generate-indonesian-audio.py`. The script uses the CSV `read_as` column, with no user or child data.
 
 ## Documentation
 
@@ -256,9 +261,9 @@ docker compose -f docker-compose.yml -f docker-compose.course.yml --profile publ
 
 The course override uses host networking for the connector, so both existing loopback listeners can be reached. Host Nginx on port 80 proxies API requests to the container gateway on `127.0.0.1:8080`. The API and database containers remain on the private bridge. This exception to the default private connector network is required by the class-managed localhost origins; the connector retains its memory and CPU limits. Keep the original course token in the STB `.env`.
 
-Reachable on 2026-12-07, with intermittent public 502 responses still observed: API documentation at https://nex.stei.site/api/docs, health at https://nex.stei.site/api/health, OpenAPI JSON at https://nex.stei.site/api/openapi.json, and the aaPanel login at https://nex.stei.site/aapanel. The panel root intentionally does not expose its login; use the safety entrance URL. The aaPanel credentials are separate from the STB SSH account.
+Verified on 2026-12-09 after disabling the duplicate laptop connector, including tests with Ethernet disconnected: API documentation at https://nex.stei.site/api/docs, health at https://nex.stei.site/api/health, OpenAPI JSON at https://nex.stei.site/api/openapi.json, and the aaPanel login at https://nex.stei.site/aapanel. The panel root intentionally does not expose its login; use the safety entrance URL. The aaPanel credentials are separate from the STB SSH account.
 
-`langkahbelajar-stack.service` is enabled for automatic startup. A connector restart was tested; a full STB reboot was not performed. The STB currently receives its Internet connection through Fedora Ethernet sharing, so Fedora's sharing connection must remain available for public access.
+`langkahbelajar-stack.service` is enabled for automatic startup. A connector restart was tested; a full STB reboot was not performed. As of 2026-12-09, STB internet uses Wi-Fi directly. Tailscale SSH and public NEX endpoints passed with Ethernet disabled; the duplicate Fedora Cloudflare connector is stopped and disabled. Keep the STB and its hotspot online.
 
 ## Current STB demo deployment
 
@@ -277,9 +282,9 @@ The installed startup unit uses the same three files with `--no-build`. Integrat
 
 Laporan pengujian yang dapat dikumpulkan: [Laporan_Testing.pdf](docs/Laporan_Testing.pdf), tersedia juga di [tautan publik](https://nex.stei.site/api/testing.pdf).
 
-## Verification on 2026-12-08
+## Verification on 2026-12-09
 
-Typecheck, lint, 51 API tests, 15 integration tests, production build, and 22 browser E2E tests passed on the laptop against a dedicated test database. The Expo SDK dependency check passed, and the public Android manifest and Metro bundle returned HTTP 200. No physical phone or release APK test is claimed. See [TEST_REPORT](docs/TEST_REPORT.md) for deployment and availability limits. The private GitHub repository requires collaborator access; scanning the application QR does not require GitHub access.
+Typecheck, lint, 51 API tests, 15 integration tests, production build, and 26 browser E2E tests passed on the laptop against a dedicated test database. The Expo SDK dependency check passed, and the public Android manifest and Metro bundle returned HTTP 200. No physical phone or release APK test is claimed. See [TEST_REPORT](docs/TEST_REPORT.md) for deployment and availability limits. The private GitHub repository requires collaborator access; scanning the application QR does not require GitHub access.
 
 ## Avoid duplicate course connectors
 

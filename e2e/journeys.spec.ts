@@ -272,6 +272,7 @@ const openPractice = async (page: Page) => {
 };
 
 test("instructions are spoken with the Indonesian voice", async ({ page }) => {
+  await page.route("**/audio/id/manifest.json", (route) => route.fulfill({ json: { total: 0, clips: {} } }));
   await stubVoices(page, [{ name: "English Voice", lang: "en-US" }, { name: "Suara Indonesia", lang: "id-ID" }]);
   await openPractice(page);
   await page.getByRole("button", { name: "Dengar instruksi" }).click();
@@ -281,6 +282,7 @@ test("instructions are spoken with the Indonesian voice", async ({ page }) => {
 });
 
 test("an English voice is never used when no Indonesian voice exists", async ({ page }) => {
+  await page.route("**/audio/id/manifest.json", (route) => route.fulfill({ json: { total: 0, clips: {} } }));
   await stubVoices(page, [{ name: "English Voice", lang: "en-US" }]);
   await openPractice(page);
   await page.getByRole("button", { name: "Dengar instruksi" }).click();
@@ -288,8 +290,34 @@ test("an English voice is never used when no Indonesian voice exists", async ({ 
   expect(await page.evaluate(() => (window as unknown as { __spoken: unknown[] }).__spoken)).toHaveLength(0);
 });
 
+const trackShippedAudio = (page: Page) => page.addInitScript(() => {
+  const played: { src: string; ok: boolean; duration: number }[] = [];
+  Object.assign(window, { __shippedAudio: played });
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    const entry = { src: this.src, ok: false, duration: 0 };
+    played.push(entry);
+    const started = play.call(this);
+    void started.then(() => { entry.ok = true; entry.duration = this.duration; }).catch(() => undefined);
+    return started;
+  };
+});
+
 test.describe("built-in audio", () => {
   test.use({ serviceWorkers: "block" });
+
+  test("plays a shipped Indonesian MP3 without a device voice", async ({ page }) => {
+    await stubVoices(page, []);
+    await trackShippedAudio(page);
+    await openPractice(page);
+    await page.getByRole("button", { name: "Dengar instruksi" }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __shippedAudio: { ok: boolean }[] }).__shippedAudio[0]?.ok), { timeout: 8000 }).toBe(true);
+    const played = await page.evaluate(() => (window as unknown as { __shippedAudio: { src: string; duration: number }[] }).__shippedAudio[0]);
+    expect(played?.src).toMatch(/\/audio\/id\/.+\.mp3\?v=/);
+    expect(played?.duration).toBeGreaterThan(0);
+    expect(await page.evaluate(() => (window as unknown as { __spoken: unknown[] }).__spoken)).toHaveLength(0);
+    await expect(page.getByText("Audio bahasa Indonesia untuk bagian ini belum tersedia.")).toBeHidden();
+  });
 
   test("plays the app's Indonesian clip on a device with only English voices", async ({ page }) => {
     await stubVoices(page, [{ name: "English Voice", lang: "en-US" }]);
@@ -318,6 +346,31 @@ test.describe("built-in audio", () => {
     expect(await page.evaluate(() => (window as unknown as { __played: { src: string }[] }).__played[0]?.src)).toContain("/audio/id/test-clip.wav");
     expect(await page.evaluate(() => (window as unknown as { __spoken: unknown[] }).__spoken)).toHaveLength(0);
     await expect(page.getByText("Audio bahasa Indonesia untuk bagian ini belum tersedia.")).toBeHidden();
+  });
+});
+
+test.describe("offline shipped audio", () => {
+  test.use({ serviceWorkers: "allow" });
+
+  test("plays a cached Indonesian MP3 offline without a device voice", async ({ page, context }) => {
+    await stubVoices(page, []);
+    await trackShippedAudio(page);
+    await openPractice(page);
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    const clip = await page.evaluate(async () => {
+      const manifest = await fetch("/audio/id/manifest.json").then((response) => response.json()) as { clips: Record<string, string> };
+      return manifest.clips["Pilih huruf A"];
+    });
+    expect(clip).toBeTruthy();
+    await expect.poll(() => page.evaluate(async (url) => Boolean((await caches.match(new URL(url, location.origin)))?.ok), clip), { timeout: 15000 }).toBe(true);
+    await context.setOffline(true);
+    try {
+      await page.getByRole("button", { name: "Dengar instruksi" }).click();
+      await expect.poll(() => page.evaluate(() => (window as unknown as { __shippedAudio: { ok: boolean }[] }).__shippedAudio[0]?.ok)).toBe(true);
+      expect(await page.evaluate(() => (window as unknown as { __spoken: unknown[] }).__spoken)).toHaveLength(0);
+    } finally {
+      await context.setOffline(false);
+    }
   });
 });
 

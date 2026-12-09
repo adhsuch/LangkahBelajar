@@ -1,0 +1,13 @@
+{
+  "kind": "synthetic-speech",
+  "language": "id-ID",
+  "voice": "id-ID-GadisNeural",
+  "rate": "-15%",
+  "generator": "edge-tts",
+  "generatorVersion": "7.4.2",
+  "source": "docs/AUDIO_SCRIPT.csv read_as",
+  "generatedOn": "2026-12-09",
+  "runtimeTtsDependency": false,
+  "sourceFingerprint": "24130c3a9d5a64139955a0a298ed962604630388c7f25d00024cf415afd068c3",
+  "generationComplete": true
+}

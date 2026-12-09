@@ -18,14 +18,15 @@
     "dev": "concurrently -k -n api,integration,provider,web \"npm run dev -w @langkahbelajar/api\" \"npm run dev -w @langkahbelajar/integration\" \"npm run dev -w @langkahbelajar/provider-sim\" \"npm run dev -w @langkahbelajar/web\"",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
-    "test": "npm run test --workspaces --if-present",
+    "test": "npm run audio:verify && npm run test --workspaces --if-present",
     "test:e2e": "playwright test",
     "audio:sync": "tsx scripts/audio-sync.ts",
     "build": "npm run build --workspaces --if-present",
     "build:stb": "npm run build -w @langkahbelajar/web -- --base=/api/app/ && node scripts/inline-web-shell.mjs",
     "mobile": "npm run start -w @langkahbelajar/mobile",
     "mobile:tunnel": "npm run start -w @langkahbelajar/mobile -- --tunnel",
-    "qr": "node scripts/generate-sharing-qr.mjs"
+    "qr": "node scripts/generate-sharing-qr.mjs",
+    "audio:verify": "node scripts/verify-audio.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

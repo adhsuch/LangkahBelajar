@@ -2,7 +2,7 @@ README - LangkahBelajar
 
 Kelompok NEX (K02)<br/>Ibrahim Ferizarizqi Permana - 18224120<br/>Adham Sachadeva Purwadi - 18224030
 
-Dokumentasi microservice untuk II3160 Teknologi Sistem Terintegrasi dan II3140 Pengembangan Aplikasi Web dan Mobile. Diperbarui 8 Desember 2026.
+Dokumentasi microservice untuk II3160 Teknologi Sistem Terintegrasi dan II3140 Pengembangan Aplikasi Web dan Mobile. Diperbarui 9 Desember 2026.
 
 Mulai memakai LangkahBelajar
 
@@ -164,7 +164,7 @@ curl -i http://127.0.0.1:8080/api/health
 
 Untuk instalasi baru, build image terlebih dahulu sesuai README.md. Sebelum migrasi atau pembaruan database, buat pg_dump pada penyimpanan privat. Pertahankan named volume; jangan menjalankan down -v atau menghapus volume database. Stack saat ini disiapkan melalui langkahbelajar-stack.service.
 
-Jaringan internet STB saat pengujian berasal dari berbagi koneksi Ethernet Fedora. Laptop dan koneksi berbagi tersebut harus tetap menyala agar layanan publik terhubung. Perangkat yang terhubung melalui kabel memiliki IP 192.168.137.196.
+Internet STB kini memakai hotspot Wi-Fi. Uji 9 Desember tanpa Ethernet berhasil untuk SSH Tailscale dan web publik NEX. STB dapat diakses melalui Tailscale 100.68.217.8; hotspot dan STB harus tetap menyala. Connector Cloudflare duplikat pada laptop sudah dinonaktifkan.
 
 7. Hasil pemeriksaan dan batasnya
 
@@ -175,9 +175,10 @@ Kesesuaian respons | 18 contoh respons nyata cocok dengan skema OpenAPI.
 API key | Key valid berhasil; key salah 401; scope kurang 403; key dicabut 401. Data uji dibersihkan.
 Browser publik | Swagger termuat; Try it out pada GET /health menghasilkan 200 dan status ok.
 Persistensi database | 8 Desember: seluruh stack direstart. Hash daftar ID sesi, jumlah sesi, dan jumlah hasil latihan sama sebelum/sesudah restart.
-Pengujian proyek | Typecheck, lint, 51 tes API, 15 tes integrasi, build produksi, dan 22 E2E browser lulus. Database uji terpisah dari produksi.
+Pengujian proyek | Typecheck, lint, 51 tes API, 15 tes integrasi, build produksi, dan 26 E2E browser lulus. Database uji terpisah dari produksi.
+Audio Indonesia | 73/73 MP3 sintetis tersedia. Semua berkas lolos dekode; uji browser memutar MP3 asli tanpa suara perangkat, termasuk offline.
 Expo Go | Dependensi SDK sesuai; manifest Android dan bundle Metro publik HTTP 200. Belum diuji di ponsel fisik.
-Keterbatasan | Akses publik sempat menghasilkan 502; bukan jaminan uptime. Audio rekaman 73 klip, integrasi nyata dua kelompok, APK rilis, dan video masih perlu diselesaikan.
+Keterbatasan | Akses publik sempat menghasilkan 502; bukan jaminan uptime. Penilaian pelafalan audio oleh pendidik, integrasi nyata dua kelompok, APK rilis, dan video masih perlu diselesaikan.
 
 8. Registry dan pengumpulan
 

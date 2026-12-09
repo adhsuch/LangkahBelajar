@@ -1,3 +1,5 @@
 *.pdf binary
 *.jpg binary
 *.png binary
+*.mp3 binary
+docs/AUDIO_SCRIPT.csv text eol=crlf

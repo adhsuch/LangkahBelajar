@@ -1,6 +1,6 @@
 # Development Status
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 | Phase | Status |
 |---|---|
@@ -13,17 +13,17 @@ Last updated: 2026-12-08
 | 06 Caregiver support and routines | Done, reminders are in-app only |
 | 07 Integration and API hardening | Done |
 | 08 UI/UX and accessibility polish | Done, automated checks only |
-| 09 Final quality assurance | Public endpoints reachable on 2026-12-07; latest sample 18/20 HTTP 200, intermittent 502 remains |
+| 09 Final quality assurance | Public NEX and Tailscale passed without Ethernet on 2026-12-09; duplicate laptop connector disabled |
 | UI redesign (Engklek) | Done, see [DESIGN.md](DESIGN.md) |
-| Built-in Indonesian audio | Player and offline cache done, 0 of 73 clips supplied |
+| Built-in Indonesian audio | 73/73 synthetic Indonesian clips supplied; playback and offline regression checks added |
 
 ## Open items
 
-- **Audio clips are missing.** The app needs the 73 clips listed in `docs/AUDIO_SCRIPT.csv`. Until then, speech works only on devices with an Indonesian voice.
+- **Audio pack supplied:** all 73 phrases in `docs/AUDIO_SCRIPT.csv` have MP3 assets. Generated speech still needs human pronunciation/educator review; new provider text may require additional clips.
 
 0. **Intermittent native crash in the API test process** on Windows with Node 24. The root cause is unknown, and the test runner reruns once. See [TEST_REPORT.md](TEST_REPORT.md).
 
-1. **Public STB endpoints are reachable, with intermittent errors.** The original course-managed connector uses host networking to reach the assigned localhost origins on ports 80 and 1122. API docs, health, OpenAPI JSON, and the aaPanel safety entrance returned HTTP 200; the connector restart was verified. A later check returned 18/20 HTTP 200 with two HTTP 502 responses. The STB currently depends on Fedora Ethernet sharing for Internet access. See [TEST_REPORT.md](TEST_REPORT.md).
+1. **Public STB connectivity verified on 2026-12-09.** The duplicate Fedora connector was disabled, resolving the sampled 502 errors. Public app/docs/health returned 9/9 HTTP 200 with STB Ethernet disabled; Wi-Fi and Tailscale remain active. Earlier diagnostics below are historical. See TEST_REPORT.md.
 2. **Real partner integration remains outstanding.** SET H assigns k02-NusaJejak and k02-Senandika Sunyi. Their actual contracts and feature integrations are not verified; both providers currently use a synthetic catalog.
 3. **STB confirmed:** Armbian aarch64, about 1.8 GiB RAM, SanDisk XFS storage. The system partition remains nearly full; application storage uses the SanDisk.
 4. **Dependency advisory.** `npm audit` reports 4 high findings in `deepmerge-ts` and `effect`, pulled in by the Prisma 6 CLI config package. The fix is a breaking move to Prisma 7. The CLI runs only for migrations and does not process user input, so the upgrade was deferred.
@@ -60,6 +60,11 @@ Swagger UI, complete request/response contracts for 38 operations, Postman, acce
 
 The frontend is hosted on the STB at `/api/app/`, with self-contained JavaScript/CSS and correct subpath routing. Stable web QR and a separate temporary Expo Go QR are included in README/PDF. The Expo launcher describes Metro's lifetime and the web fallback. Registration, child creation, session start, and saving a correct exercise response were verified in the public browser using synthetic data. The optional integration/provider demo now runs in resource-limited STB containers; it is not the final cross-group integration service. Full automated checks and public Expo manifest/bundle verification are recorded in TEST_REPORT.md. See COURSE_CHECKLIST.md for the exact final-deliverable gaps.
 
-Latest public verification: app, docs, health, and Expo launcher returned HTTP 200; both public PDF download URLs returned Cloudflare 502, while direct STB PDF requests were HTTP 200. Use the repository/local PDF files until public PDF delivery is resolved.
+Historical 2026-12-08 verification: app/docs/health were reachable, but PDF delivery returned 502. On 2026-12-09 the duplicate laptop connector was disabled; both public PDFs returned 200 with matching hashes, including without Ethernet.
 
 Root cause identified for sampled public 502: Fedora system cloudflared is a second connector for the same class tunnel, with no localhost:80 origin. Its logs exactly match failing public requests. Stopping/disabling it requires Fedora administrator authentication; user action has been requested. No class account change is needed for that correction.
+
+
+## Audio pack completion — 2026-12-09
+
+The previous 0/73 manifest was the immediate cause of missing built-in speech. Added 73 synthetic Indonesian MP3s from the existing read_as script, with source/settings provenance, cache-version checks, a v3 service-worker cache, and real-asset online/offline browser tests. Generation happens on the development machine only; application playback serves static files. Full test/deployment outcomes are recorded in TEST_REPORT.md.
