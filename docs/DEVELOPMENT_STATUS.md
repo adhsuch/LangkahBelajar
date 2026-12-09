@@ -24,14 +24,15 @@ Last updated: 2026-12-09
 0. **Intermittent native crash in the API test process** on Windows with Node 24. The root cause is unknown, and the test runner reruns once. See [TEST_REPORT.md](TEST_REPORT.md).
 
 1. **Public STB connectivity verified on 2026-12-09.** The duplicate Fedora connector was disabled, resolving the sampled 502 errors. Public app/docs/health returned 9/9 HTTP 200 with STB Ethernet disabled; Wi-Fi and Tailscale remain active. Earlier diagnostics below are historical. See TEST_REPORT.md.
-2. **Real partner integration remains outstanding.** SET H assigns k02-NusaJejak and k02-Senandika Sunyi. Their actual contracts and feature integrations are not verified; both providers currently use a synthetic catalog.
+2. **Partner integration is live through Vercel.** The STB core calls `https://langkahbelajar-integration.vercel.app`, which reads NusaJejak, Senandika Sunyi, and Wikipedia Indonesia. The written agreements in both groups' READMEs and delivery of our partner keys remain outstanding.
 3. **STB confirmed:** Armbian aarch64, about 1.8 GiB RAM, SanDisk XFS storage. The system partition remains nearly full; application storage uses the SanDisk.
 4. **Dependency advisory.** `npm audit` reports 4 high findings in `deepmerge-ts` and `effect`, pulled in by the Prisma 6 CLI config package. The fix is a breaking move to Prisma 7. The CLI runs only for migrations and does not process user input, so the upgrade was deferred.
 5. **Accessibility needs people.** Automated checks pass, but screen readers, real devices, and the Indonesian text-to-speech voice have not been tested. Educators still need to evaluate the design.
 
 ## Known limits
 
-- The client is a responsive installable PWA plus an Expo SDK 58 WebView wrapper. Native stack/tab screens, physical-device validation, and a release APK remain outstanding.
+- The clients are a responsive installable PWA and a native Expo SDK 58 app (`apps/mobile`) with stack and tab navigation, bearer token login, and a native practice session. Physical-device validation and the release APK remain outstanding.
+- Letter tracing in the native app shows the letter but records no strokes; it is scored as completion, the same as on the web.
 - Starting a session and saving answers need a connection to the STB. Offline mode covers stored materials only.
 - Reminders appear on the home screen. Push delivery is not built.
 - Speech plays the app's own clips first. New provider text without a clip uses a device voice only if it is Indonesian, and otherwise shows a message.

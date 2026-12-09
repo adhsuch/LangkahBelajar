@@ -1,13 +1,35 @@
 {
   "expo": {
-    "name": "LangkahBelajar NEX",
+    "name": "LangkahBelajar",
     "slug": "langkahbelajar-nex",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "langkahbelajar",
-    "ios": { "supportsTablet": true },
-    "android": { "package": "id.nex.langkahbelajar", "usesCleartextTraffic": false },
-    "extra": { "appUrl": "https://nex.stei.site/api/app/" }
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "id.nex.langkahbelajar",
+      "usesCleartextTraffic": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1F2559"
+      }
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-audio",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#1F2559"
+        }
+      ],
+      "expo-status-bar"
+    ]
   }
 }

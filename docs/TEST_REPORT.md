@@ -260,3 +260,15 @@ Production verification: deployed manifest reports 73/73. All 73 public MP3 URLs
     - `GET /api/activities?skill=COUNTING&level=1`: `200 OK`, `source: "live"`, `5` activities (base + Senandika Sunyi).
     - `GET /api/activities?skill=INSTRUCTIONS&level=2`: `200 OK`, `source: "live"`, `4` activities (base + NusaJejak).
     - `GET /api/integrations/status`: `reachable: true`, `nusajejak` (`OK`), `senandika-sunyi` (`OK`), `wikipedia-id` (`OK`), `storedItems: { materials: 16, activities: 18 }`.
+
+- **Native mobile app and bearer token login — 2026-12-09:**
+  - API: login and register return the session token in the body only when the client sends `X-Client: mobile`; `requireAuth` accepts `Authorization: Bearer <token>`. Browsers still receive only the httpOnly cookie. New API test covers token issue, use, wrong token, and logout.
+  - Mobile (`apps/mobile`): Expo SDK 58 native app with an auth stack, a main stack, and four bottom tabs; `src/services/ApiService.js`; secure token storage; native child practice session.
+  - React is a single 19.3.0 copy for both the web and mobile apps, which React Native 0.88.2 requires; a second copy had stopped the web app from rendering during the first e2e attempt.
+  - `npm run typecheck`: PASS.
+  - `npm run lint`: PASS.
+  - `npm test`: PASS. API 52/52, integration 17/17, mobile Jest 20/20 (ApiService token, timeout, network, 401 handling, idempotency key; form validation; partner detection; counting pictures; LoginScreen render tests), plus the remaining workspaces.
+  - `npm run build`: PASS.
+  - `npm run test:e2e`: PASS (26/26).
+  - `npx expo export --platform android`: PASS, Hermes bundle produced.
+  - Not run: the app on a physical device or emulator, the EAS release build, and the mobile app against the live STB. The live STB needs the API change deployed before mobile login works there.

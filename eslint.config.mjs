@@ -8,6 +8,12 @@ export default tseslint.config(
   { files: ["**/*.cjs"], rules: { "@typescript-eslint/no-require-imports": "off" } },
   { rules: { "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }] } },
   {
+    files: ["apps/mobile/**/*.js"],
+    languageOptions: {
+      globals: { fetch: "readonly", AbortController: "readonly", setTimeout: "readonly", clearTimeout: "readonly", console: "readonly", global: "readonly", jest: "readonly", describe: "readonly", it: "readonly", test: "readonly", expect: "readonly", beforeEach: "readonly", afterEach: "readonly", require: "readonly", module: "readonly" },
+    },
+  },
+  {
     files: ["**/*.mjs", "**/*.cjs", "apps/web/public/**/*.js"],
     languageOptions: {
       globals: { require: "readonly", module: "readonly", __dirname: "readonly", process: "readonly", console: "readonly", self: "readonly", caches: "readonly", fetch: "readonly", AbortSignal: "readonly", URL: "readonly", Response: "readonly" },
