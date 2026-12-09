@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file=.env src/server.ts",
-    "build": "esbuild src/server.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/server.cjs && esbuild src/vercel.ts --bundle --platform=node --target=node22 --format=cjs --outfile=api/index.cjs",
+    "build": "esbuild src/server.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/server.cjs && esbuild src/vercel.ts --bundle --platform=node --target=node22 --format=esm --outfile=api/index.mjs \"--banner:js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\"",
     "start": "node dist/server.cjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"

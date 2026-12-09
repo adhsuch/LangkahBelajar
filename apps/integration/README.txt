@@ -48,7 +48,8 @@ Option A — Vercel Dashboard (GitHub):
   3. Set Environment Variable:
      - INTEGRATION_API_KEY = <same secret as STB .env>
      (Optional overrides: NUSAJEJAK_API_URL, SENANDIKA_API_URL, SENANDIKA_API_KEY, WIKIPEDIA_API_URL)
-  4. Deploy. Vercel serves api/index.cjs via vercel.json rewrites.
+  4. Deploy. Vercel serves api/index.mjs via vercel.json rewrites. Keep the .mjs extension:
+     Vercel does not run .cjs files in api/ as functions and serves them as static files instead.
 
 Option B — Vercel CLI:
   cd apps/integration
