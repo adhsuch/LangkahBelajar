@@ -251,3 +251,12 @@ Production verification: deployed manifest reports 73/73. All 73 public MP3 URLs
     - `GET /v1/materials?skill_code=READING&level=1`: `live`, 14 items (base + NusaJejak + Wikipedia ID + Senandika Sunyi: `demo-jalur-sawah`, `demo-pasar-pagi`, `demo-rumah-tenun`).
     - `GET /v1/activities?skill_code=COUNTING&level=1`: `live`, 5 items (base + Senandika Sunyi counting activities).
     - `GET /v1/status`: `nusajejak` (`OK`), `senandika-sunyi` (`OK`), `wikipedia-id` (`OK`).
+
+- **Live STB → Vercel cutover (`https://nex.stei.site/api` → `https://langkahbelajar-integration.vercel.app`) — 2026-12-09:**
+  - Updated STB `.env` (`INTEGRATION_URL=https://langkahbelajar-integration.vercel.app`) and `docker-compose.course.yml` (core-only STB stack: `db`, `api`, `gateway`, `tunnel`; removed `integration` and `provider-sim` from STB).
+  - Live end-to-end check on `https://nex.stei.site/api`:
+    - `GET /api/health`: `200 OK`
+    - `GET /api/materials?skill=READING&level=1`: `200 OK`, `source: "live"`, `degraded: false`, `14` materials (base + NusaJejak + Wikipedia ID + Senandika Sunyi).
+    - `GET /api/activities?skill=COUNTING&level=1`: `200 OK`, `source: "live"`, `5` activities (base + Senandika Sunyi).
+    - `GET /api/activities?skill=INSTRUCTIONS&level=2`: `200 OK`, `source: "live"`, `4` activities (base + NusaJejak).
+    - `GET /api/integrations/status`: `reachable: true`, `nusajejak` (`OK`), `senandika-sunyi` (`OK`), `wikipedia-id` (`OK`), `storedItems: { materials: 16, activities: 18 }`.

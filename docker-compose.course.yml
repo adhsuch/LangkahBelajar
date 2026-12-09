@@ -1,23 +1,19 @@
 # Course-managed origins are localhost:80 (API) and localhost:1122 (aaPanel).
-# Host networking lets the connector reach host listeners and lets integration reach partner HTTPS APIs on STB (--iptables=false).
-# Usage: docker compose -f docker-compose.yml -f docker-compose.demo.yml -f docker-compose.course.yml --profile public up -d
+# On STB (--iptables=false), host networking lets api reach the external Vercel integration service
+# and lets tunnel reach host listeners, while db stays localhost-only (127.0.0.1:5432).
+# Usage: docker compose -f docker-compose.yml -f docker-compose.course.yml --profile public up -d
 services:
-  provider-sim:
-    network_mode: host
-    environment:
-      HOST: 127.0.0.1
-      PORT: 4200
-  integration:
-    network_mode: host
-    environment:
-      HOST: 0.0.0.0
-      PORT: 4100
-      MATERIAL_PROVIDER_URL: http://127.0.0.1:4200
-      ACTIVITY_PROVIDER_URL: http://127.0.0.1:4200
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"
   api:
+    network_mode: host
     environment:
-      INTEGRATION_URL: http://172.31.224.1:4100
+      DATABASE_URL: postgresql://langkah:${POSTGRES_PASSWORD}@127.0.0.1:5432/langkahbelajar
       INTEGRATION_TIMEOUT_MS: 6000
+  gateway:
+    extra_hosts:
+      - "api:172.31.224.1"
   tunnel:
     network_mode: host
     command: tunnel --no-autoupdate --protocol http2 run
