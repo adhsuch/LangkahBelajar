@@ -243,3 +243,11 @@ Production verification: deployed manifest reports 73/73. All 73 public MP3 URLs
   - `GET /api/activities?skill=ENGAGEMENT&level=1`: `200 OK`, includes live NusaJejak published events (`Lokakarya Tari Bali`, `Lokakarya Perak Kotagede`).
   - `GET /api/integrations/status`: `reachable: true`, `nusajejak` (`OK`), `wikipedia-id` (`OK`), `senandika-sunyi` (`UPSTREAM_ERROR` — partner Cloudflare tunnel currently 1033, degraded gracefully without failing requests), `storedItems: { materials: 12, activities: 14 }`.
 - **Note:** Full `npm test` (core API DB tests) and `npm run test:e2e` were not re-run in this pass because only `apps/integration` and compose files were modified; run full suite before final submission.
+
+- **Senandika Sunyi sync (`senandika-sunyi.stei.site`) & Vercel bundle verification — 2026-12-09:**
+  - Updated `SENANDIKA_API_URL` default to `https://senandika-sunyi.stei.site/api` (uses `GET /partner/destinations` when `SENANDIKA_API_KEY` is set, otherwise public `GET /destinations`), aligned ACL fields (`review`, `cost`, `access`, `etiquette`, `slug`, `title`, `category`), and ignored `apps/integration/api/**` in `eslint.config.mjs`.
+  - `npm run typecheck`, `npm run lint`, `npm test -w @langkahbelajar/integration` (17/17), and `npm run build -w @langkahbelajar/integration`: PASS.
+  - Standalone Vercel bundle (`apps/integration/api/index.cjs`, `VERCEL=1`) live smoke test:
+    - `GET /v1/materials?skill_code=READING&level=1`: `live`, 14 items (base + NusaJejak + Wikipedia ID + Senandika Sunyi: `demo-jalur-sawah`, `demo-pasar-pagi`, `demo-rumah-tenun`).
+    - `GET /v1/activities?skill_code=COUNTING&level=1`: `live`, 5 items (base + Senandika Sunyi counting activities).
+    - `GET /v1/status`: `nusajejak` (`OK`), `senandika-sunyi` (`OK`), `wikipedia-id` (`OK`).

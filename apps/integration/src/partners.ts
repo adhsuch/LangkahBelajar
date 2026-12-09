@@ -37,10 +37,14 @@ const senandikaDestinationSchema = z.object({
   category: z.string().optional(),
   summary: z.string().optional(),
   overview: z.string().optional(),
+  review: z.string().optional(),
   editorialReview: z.string().optional(),
+  access: z.string().optional(),
   etiquette: z.union([z.array(z.string()), z.string()]).optional(),
+  cost: z.string().optional(),
   costRange: z.string().optional(),
   estimatedCost: z.union([z.number(), z.string()]).optional(),
+  checked_on: z.string().optional(),
   coverImageUrl: z.string().optional(),
   imageUrl: z.string().optional(),
 });
@@ -329,8 +333,10 @@ export function translateSenandikaDestinationsToMaterials(
       );
     }
     if (!format || format === "TEXT") {
-      const desc = dest.summary ?? dest.overview ?? dest.editorialReview ?? "Destinasi budaya terkurasi di Bali.";
-      const cost = dest.costRange ? ` Perkiraan biaya: ${dest.costRange}.` : "";
+      const desc = dest.review ?? dest.summary ?? dest.overview ?? dest.editorialReview ?? "Destinasi budaya terkurasi di Bali.";
+      const costText = dest.cost ?? dest.costRange;
+      const cost = costText ? ` Biaya: ${costText}.` : "";
+      const etq = typeof dest.etiquette === "string" && dest.etiquette ? ` Etika: ${dest.etiquette}` : "";
       out.push(
         materialSchema.parse({
           materialId: `senandika-txt-${id}`,
@@ -338,8 +344,8 @@ export function translateSenandikaDestinationsToMaterials(
           skillCode,
           level,
           format: "TEXT",
-          mediaUrl: textDataUrl(`${name} (Bali). ${clip(desc, 220)}${cost}`),
-          title: clip(`Info Senandika Sunyi: ${name}`, 120),
+          mediaUrl: textDataUrl(`${name} (Bali). ${clip(desc, 220)}${cost}${etq}`),
+          title: clip(`Senandika Sunyi: ${name}`, 120),
         }),
       );
     }
@@ -380,10 +386,11 @@ export function translateSenandikaDestinationsToActivities(
       );
     }
   } else if (skillCode === "READING") {
+    const CATEGORY_ID: Record<string, string> = { Nature: "Wisata Alam", Food: "Kuliner Lokal", Culture: "Situs Budaya" };
     const dest = destinations[0];
     const name = dest?.name ?? dest?.title;
     if (name && dest?.category) {
-      const answer = clip(dest.category, 95);
+      const answer = clip(CATEGORY_ID[dest.category] ?? dest.category, 95);
       const options = [...new Set([answer, "Wisata Alam", "Kuliner Lokal", "Situs Budaya"])].slice(0, 3);
       out.push(
         activitySchema.parse({

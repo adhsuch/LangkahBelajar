@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "docs/vendor/**", "docs/screenshots/**", "**/.expo/**", "**/node_modules/**", ".dev-db/**", "playwright-report/**", "test-results/**"] },
+  { ignores: ["**/dist/**", "apps/integration/api/**", "docs/vendor/**", "docs/screenshots/**", "**/.expo/**", "**/node_modules/**", ".dev-db/**", "playwright-report/**", "test-results/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { files: ["**/*.cjs"], rules: { "@typescript-eslint/no-require-imports": "off" } },

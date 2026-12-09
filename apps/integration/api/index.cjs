@@ -44857,10 +44857,14 @@ var senandikaDestinationSchema = external_exports.object({
   category: external_exports.string().optional(),
   summary: external_exports.string().optional(),
   overview: external_exports.string().optional(),
+  review: external_exports.string().optional(),
   editorialReview: external_exports.string().optional(),
+  access: external_exports.string().optional(),
   etiquette: external_exports.union([external_exports.array(external_exports.string()), external_exports.string()]).optional(),
+  cost: external_exports.string().optional(),
   costRange: external_exports.string().optional(),
   estimatedCost: external_exports.union([external_exports.number(), external_exports.string()]).optional(),
+  checked_on: external_exports.string().optional(),
   coverImageUrl: external_exports.string().optional(),
   imageUrl: external_exports.string().optional()
 });
@@ -45092,8 +45096,10 @@ function translateSenandikaDestinationsToMaterials(payload, skillCode, level, fo
       );
     }
     if (!format || format === "TEXT") {
-      const desc = dest.summary ?? dest.overview ?? dest.editorialReview ?? "Destinasi budaya terkurasi di Bali.";
-      const cost = dest.costRange ? ` Perkiraan biaya: ${dest.costRange}.` : "";
+      const desc = dest.review ?? dest.summary ?? dest.overview ?? dest.editorialReview ?? "Destinasi budaya terkurasi di Bali.";
+      const costText = dest.cost ?? dest.costRange;
+      const cost = costText ? ` Biaya: ${costText}.` : "";
+      const etq = typeof dest.etiquette === "string" && dest.etiquette ? ` Etika: ${dest.etiquette}` : "";
       out.push(
         materialSchema.parse({
           materialId: `senandika-txt-${id}`,
@@ -45101,8 +45107,8 @@ function translateSenandikaDestinationsToMaterials(payload, skillCode, level, fo
           skillCode,
           level,
           format: "TEXT",
-          mediaUrl: textDataUrl(`${name} (Bali). ${clip(desc, 220)}${cost}`),
-          title: clip(`Info Senandika Sunyi: ${name}`, 120)
+          mediaUrl: textDataUrl(`${name} (Bali). ${clip(desc, 220)}${cost}${etq}`),
+          title: clip(`Senandika Sunyi: ${name}`, 120)
         })
       );
     }
@@ -45136,10 +45142,11 @@ function translateSenandikaDestinationsToActivities(payload, skillCode, level, o
       );
     }
   } else if (skillCode === "READING") {
+    const CATEGORY_ID = { Nature: "Wisata Alam", Food: "Kuliner Lokal", Culture: "Situs Budaya" };
     const dest = destinations[0];
     const name = dest?.name ?? dest?.title;
     if (name && dest?.category) {
-      const answer = clip(dest.category, 95);
+      const answer = clip(CATEGORY_ID[dest.category] ?? dest.category, 95);
       const options = [.../* @__PURE__ */ new Set([answer, "Wisata Alam", "Kuliner Lokal", "Situs Budaya"])].slice(0, 3);
       out.push(
         activitySchema.parse({
@@ -45274,9 +45281,10 @@ function createIntegrationApp({ apiKey, materials: materials2, activities: activ
     }
     if (partners?.senandika) {
       const senandika = partners.senandika;
+      const senandikaPath = senandika.options.apiKey ? "partner/destinations" : "destinations";
       partnerPromises.push(
         serveOptional(`senandika:materials:${skill_code}:${level}:${format ?? ""}`, async () => {
-          const destinations = await senandika.get("destinations");
+          const destinations = await senandika.get(senandikaPath);
           return translateSenandikaDestinationsToMaterials(
             destinations,
             skill_code,
@@ -45334,9 +45342,10 @@ function createIntegrationApp({ apiKey, materials: materials2, activities: activ
     }
     if (partners?.senandika) {
       const senandika = partners.senandika;
+      const senandikaPath = senandika.options.apiKey ? "partner/destinations" : "destinations";
       partnerPromises.push(
         serveOptional(`senandika:activities:${skill_code}:${level}`, async () => {
-          const destinations = await senandika.get("destinations");
+          const destinations = await senandika.get(senandikaPath);
           return translateSenandikaDestinationsToActivities(
             destinations,
             skill_code,
@@ -45412,7 +45421,7 @@ function createRuntimeConfig(source = process.env) {
   return {
     ...parsed,
     NUSAJEJAK_API_URL: parsed.NUSAJEJAK_API_URL ?? (isVercel ? "https://nusajejak.stei.site/api" : void 0),
-    SENANDIKA_API_URL: parsed.SENANDIKA_API_URL ?? (isVercel ? "https://senandika-sunyi.azmizaf.my.id/api" : void 0),
+    SENANDIKA_API_URL: parsed.SENANDIKA_API_URL ?? (isVercel ? "https://senandika-sunyi.stei.site/api" : void 0),
     WIKIPEDIA_API_URL: parsed.WIKIPEDIA_API_URL ?? (isVercel ? "https://id.wikipedia.org/api/rest_v1/page/summary/" : void 0)
   };
 }

@@ -136,9 +136,10 @@ export function createIntegrationApp({ apiKey, materials, activities, partners, 
     }
     if (partners?.senandika) {
       const senandika = partners.senandika;
+      const senandikaPath = senandika.options.apiKey ? "partner/destinations" : "destinations";
       partnerPromises.push(
         serveOptional<Material>(`senandika:materials:${skill_code}:${level}:${format ?? ""}`, async () => {
-          const destinations = await senandika.get("destinations");
+          const destinations = await senandika.get(senandikaPath);
           return translateSenandikaDestinationsToMaterials(destinations, skill_code, level, format, (count) =>
             log?.("acl_rejected", { provider: "senandika-sunyi", count }),
           );
@@ -192,9 +193,10 @@ export function createIntegrationApp({ apiKey, materials, activities, partners, 
     }
     if (partners?.senandika) {
       const senandika = partners.senandika;
+      const senandikaPath = senandika.options.apiKey ? "partner/destinations" : "destinations";
       partnerPromises.push(
         serveOptional<Activity>(`senandika:activities:${skill_code}:${level}`, async () => {
-          const destinations = await senandika.get("destinations");
+          const destinations = await senandika.get(senandikaPath);
           return translateSenandikaDestinationsToActivities(destinations, skill_code, level, (count) =>
             log?.("acl_rejected", { provider: "senandika-sunyi", count }),
           );

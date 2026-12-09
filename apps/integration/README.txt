@@ -20,9 +20,10 @@ outbound calls carry only skill_code, level, and format (or public catalog reads
     * Events       -> ENGAGEMENT / ROUTINE cultural activity recommendations for caregivers
 
 - Partner 2: Senandika Sunyi (Tourism & Culture Exchange, K02)
-  Base URL : https://senandika-sunyi.azmizaf.my.id/api
-  Auth     : Optional X-API-Key via SENANDIKA_API_KEY
-  Endpoints: GET /destinations
+  Base URL : https://senandika-sunyi.stei.site/api
+  Auth     : Uses GET /partner/destinations with X-API-Key when SENANDIKA_API_KEY is set;
+             otherwise falls back to public read-only GET /destinations.
+  Endpoints: GET /partner/destinations (or GET /destinations)
   Mapping  :
     * Curated Bali destinations -> COUNTING exercises & Bali cultural READING materials
     * Resilience: if upstream is offline (e.g. HTTP 5xx / Cloudflare 1033), the ACL

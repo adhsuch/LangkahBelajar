@@ -46,7 +46,7 @@ export function createRuntimeConfig(source: NodeJS.ProcessEnv = process.env) {
   return {
     ...parsed,
     NUSAJEJAK_API_URL: parsed.NUSAJEJAK_API_URL ?? (isVercel ? "https://nusajejak.stei.site/api" : undefined),
-    SENANDIKA_API_URL: parsed.SENANDIKA_API_URL ?? (isVercel ? "https://senandika-sunyi.azmizaf.my.id/api" : undefined),
+    SENANDIKA_API_URL: parsed.SENANDIKA_API_URL ?? (isVercel ? "https://senandika-sunyi.stei.site/api" : undefined),
     WIKIPEDIA_API_URL: parsed.WIKIPEDIA_API_URL ?? (isVercel ? "https://id.wikipedia.org/api/rest_v1/page/summary/" : undefined),
   };
 }
