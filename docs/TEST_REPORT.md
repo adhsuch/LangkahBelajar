@@ -226,3 +226,20 @@ Supplied all 73 existing script phrases as synthetic id-ID-GadisNeural MP3s, rat
 The audio is synthetic speech. Automated decoding/playback does not establish pronunciation or educational suitability; human listening and physical-device/WebView checks are not claimed.
 
 Production verification: deployed manifest reports 73/73. All 73 public MP3 URLs returned HTTP 200, audio/mpeg, and the expected SHA-1 content version. The public demo session was opened and Dengar instruksi clicked without the missing-audio warning. This is separate from the automated actual-playback checks; human hearing/physical phone testing remains unclaimed.
+
+
+## Partner ACL Integration & Live STB Deployment — 2026-12-09
+
+- **Code changes:** Added partner ACL adapters in `apps/integration/src/partners.ts` and wired optional partner clients (`nusajejak`, `senandika-sunyi`, `wikipedia-id`) in `apps/integration/src/app.ts`, `apps/integration/src/server.ts`, `apps/integration/src/provider-client.ts`, `docker-compose.demo.yml`, `docker-compose.integration.yml`, and `docker-compose.course.yml`.
+- **Automated checks (Node 22 container):**
+  - `npm run typecheck` (all 6 workspaces): PASS
+  - `npm run lint` (`eslint .`): PASS
+  - `npm test -w @langkahbelajar/integration`: 17/17 PASS (including NusaJejak, Wikipedia ID enrichment, Senandika Sunyi ACL, and offline graceful-degradation tests)
+  - `npm run build -w @langkahbelajar/integration`: PASS (`dist/server.cjs`)
+- **Live STB verification (`https://nex.stei.site/api` with synthetic `@example.test` account):**
+  - `GET /api/health`: `200 OK`
+  - `GET /api/materials?skill=READING&level=1`: `200 OK`, `source: "live"`, `degraded: false`, `11` materials including 8 live NusaJejak visual/text cultural cards enriched with Wikipedia Indonesia summaries.
+  - `GET /api/activities?skill=INSTRUCTIONS&level=2`: `200 OK`, includes live NusaJejak etiquette ordering activities (`Kampung Adat Wae Rebo`, `Kampung Naga`).
+  - `GET /api/activities?skill=ENGAGEMENT&level=1`: `200 OK`, includes live NusaJejak published events (`Lokakarya Tari Bali`, `Lokakarya Perak Kotagede`).
+  - `GET /api/integrations/status`: `reachable: true`, `nusajejak` (`OK`), `wikipedia-id` (`OK`), `senandika-sunyi` (`UPSTREAM_ERROR` — partner Cloudflare tunnel currently 1033, degraded gracefully without failing requests), `storedItems: { materials: 12, activities: 14 }`.
+- **Note:** Full `npm test` (core API DB tests) and `npm run test:e2e` were not re-run in this pass because only `apps/integration` and compose files were modified; run full suite before final submission.

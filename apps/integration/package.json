@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file=.env src/server.ts",
-    "build": "esbuild src/server.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/server.cjs",
+    "build": "esbuild src/server.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/server.cjs && esbuild src/vercel.ts --bundle --platform=node --target=node22 --format=cjs --outfile=api/index.cjs",
     "start": "node dist/server.cjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"

@@ -29,5 +29,10 @@ services:
       ACTIVITY_PROVIDER_URL: ${ACTIVITY_PROVIDER_URL:-http://provider-sim:4200}
       MATERIAL_PROVIDER_API_KEY: ${MATERIAL_PROVIDER_API_KEY:-}
       ACTIVITY_PROVIDER_API_KEY: ${ACTIVITY_PROVIDER_API_KEY:-}
+      NUSAJEJAK_API_URL: ${NUSAJEJAK_API_URL:-https://nusajejak.stei.site/api}
+      SENANDIKA_API_URL: ${SENANDIKA_API_URL:-https://senandika-sunyi.azmizaf.my.id/api}
+      SENANDIKA_API_KEY: ${SENANDIKA_API_KEY:-}
+      WIKIPEDIA_API_URL: ${WIKIPEDIA_API_URL:-https://id.wikipedia.org/api/rest_v1/page/summary/}
+      PROVIDER_TIMEOUT_MS: ${PROVIDER_TIMEOUT_MS:-2500}
     ports:
       - "${INTEGRATION_PORT:-4100}:4100"

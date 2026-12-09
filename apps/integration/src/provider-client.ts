@@ -13,6 +13,7 @@ export interface ProviderOptions {
   name: string;
   baseUrl: string;
   apiKey?: string;
+  userAgent?: string;
   timeoutMs: number;
   retries: number;
   retryDelayMs?: number;
@@ -33,10 +34,12 @@ export class ProviderClient {
   }
 
   /** GET with timeout and bounded retries. A 429 is never retried and pauses calls until Retry-After. */
-  async get(path: string, params: Record<string, string>): Promise<unknown> {
+  async get(path: string, params: Record<string, string> = {}): Promise<unknown> {
     if (this.blockedUntil > Date.now()) throw this.fail(new ProviderError("RATE_LIMITED", 429));
-    const url = new URL(path, this.options.baseUrl);
-    url.search = new URLSearchParams(params).toString();
+    const base = this.options.baseUrl.endsWith("/") ? this.options.baseUrl : `${this.options.baseUrl}/`;
+    const url = new URL(path.replace(/^\/+/, ""), base);
+    const search = new URLSearchParams(params).toString();
+    if (search) url.search = search;
 
     let lastError = new ProviderError("UNREACHABLE");
     for (let attempt = 0; attempt <= this.options.retries; attempt += 1) {
@@ -65,8 +68,11 @@ export class ProviderClient {
   private async request(url: URL) {
     let response: Response;
     try {
+      const headers: Record<string, string> = {};
+      if (this.options.apiKey) headers["x-api-key"] = this.options.apiKey;
+      if (this.options.userAgent) headers["user-agent"] = this.options.userAgent;
       response = await fetch(url, {
-        headers: this.options.apiKey ? { "x-api-key": this.options.apiKey } : {},
+        headers,
         signal: AbortSignal.timeout(this.options.timeoutMs),
       });
     } catch (error) {

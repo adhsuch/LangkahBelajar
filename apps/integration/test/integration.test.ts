@@ -124,3 +124,113 @@ describe("integration service", () => {
     expect(response.body.error.code).toBe("INVALID_RESPONSE");
   });
 });
+
+describe("partner ACL integrations", () => {
+  const nusaDest = {
+    items: [
+      {
+        id: "wae-rebo",
+        name: "Kampung Adat Wae Rebo",
+        province: "Nusa Tenggara Timur",
+        regency: "Kabupaten Manggarai",
+        category: "Kampung adat",
+        summary: "Kampung adat Manggarai dengan rumah Mbaru Niang.",
+        overview: "Berada di pegunungan Flores.",
+        etiquette: ["Ikuti arahan warga.", "Minta izin sebelum memotret.", "Bawa kembali sampah Anda."],
+        coverImageUrl: "https://upload.wikimedia.org/wikipedia/commons/wae-rebo.jpg",
+      },
+      {
+        id: "ubud",
+        name: "Ubud",
+        province: "Bali",
+        regency: "Gianyar",
+        category: "Seni",
+        summary: "Seni pertunjukan dan kriya di Bali.",
+        etiquette: ["Minta izin sebelum memotret."],
+        coverImageUrl: "https://upload.wikimedia.org/wikipedia/commons/ubud.jpg",
+      },
+    ],
+  };
+
+  const nusaEvents = {
+    items: [
+      {
+        id: "demo-tari",
+        title: "Lokakarya Tari Bali",
+        description: "Mengenal gerak dasar tari Bali.",
+        meetingPoint: "Balai komunitas",
+        status: "PUBLISHED",
+        destination: { name: "Ubud", province: "Bali", coverImageUrl: "https://upload.wikimedia.org/wikipedia/commons/ubud.jpg" },
+      },
+    ],
+  };
+
+  const senandikaDest = {
+    items: [
+      {
+        id: "tenganan-bali",
+        name: "Desa Tenganan",
+        category: "Situs Budaya",
+        summary: "Desa Bali Aga dengan tenun gringsing.",
+        costRange: "Rp 20.000",
+      },
+    ],
+  };
+
+  function partnerApp(senandikaFail = false) {
+    handler = (req, res) => {
+      if (req.url?.startsWith("/materials")) return json(res, 200, { data: [material] });
+      if (req.url?.startsWith("/activities")) return json(res, 200, { data: [activity] });
+      if (req.url?.startsWith("/nusa/destinations")) return json(res, 200, nusaDest);
+      if (req.url?.startsWith("/nusa/events")) return json(res, 200, nusaEvents);
+      if (req.url?.startsWith("/senandika/destinations")) return senandikaFail ? json(res, 502, { error: "offline" }) : json(res, 200, senandikaDest);
+      if (req.url?.startsWith("/wiki/")) return json(res, 200, { title: "Wae Rebo", extract: "Wae Rebo adalah desa adat terpencil di Flores." });
+      return json(res, 404, {});
+    };
+    const mk = (name: string, prefix = "") => new ProviderClient({ name, baseUrl: `${baseUrl()}${prefix}`, timeoutMs: 300, retries: 0, retryDelayMs: 1 });
+    return createIntegrationApp({
+      apiKey: "test-key",
+      materials: mk("materials"),
+      activities: mk("activities"),
+      partners: {
+        nusaJejak: mk("nusajejak", "/nusa"),
+        senandika: mk("senandika-sunyi", "/senandika"),
+        wikipedia: mk("wikipedia-id", "/wiki/"),
+      },
+      cacheTtlMs: 60_000,
+    });
+  }
+
+  it("merges NusaJejak, Wikipedia enrichment, and Senandika Sunyi into materials and activities", async () => {
+    const app = partnerApp(false);
+    const mats = await get(app, "/v1/materials?skill_code=READING&level=1").expect(200);
+    const ids = mats.body.data.map((item: { materialId: string }) => item.materialId);
+    expect(ids).toContain("m1");
+    expect(ids).toContain("nusajejak-vis-wae-rebo");
+    expect(ids).toContain("nusajejak-txt-wae-rebo");
+    expect(ids).toContain("senandika-txt-tenganan-bali");
+    const waeText = mats.body.data.find((item: { materialId: string }) => item.materialId === "nusajejak-txt-wae-rebo");
+    expect(decodeURIComponent(waeText.mediaUrl)).toContain("Wae Rebo adalah desa adat terpencil");
+
+    const inst = await get(app, "/v1/activities?skill_code=INSTRUCTIONS&level=2").expect(200);
+    expect(inst.body.data.some((item: { activityId: string; response: { kind: string } }) => item.activityId === "nusajejak-inst-wae-rebo-l2" && item.response.kind === "order")).toBe(true);
+
+    const count = await get(app, "/v1/activities?skill_code=COUNTING&level=1").expect(200);
+    expect(count.body.data.some((item: { activityId: string }) => item.activityId === "senandika-count-tenganan-bali-l1")).toBe(true);
+
+    const eng = await get(app, "/v1/activities?skill_code=ENGAGEMENT&level=1").expect(200);
+    expect(eng.body.data.some((item: { activityId: string }) => item.activityId === "nusajejak-evt-demo-tari-l1")).toBe(true);
+  });
+
+  it("degrades gracefully when Senandika Sunyi is offline and reports partner status", async () => {
+    const app = partnerApp(true);
+    const mats = await get(app, "/v1/materials?skill_code=READING&level=1").expect(200);
+    expect(mats.body.data.some((item: { materialId: string }) => item.materialId === "nusajejak-vis-wae-rebo")).toBe(true);
+
+    const status = await get(app, "/v1/status").expect(200);
+    const providers = status.body.providers as Array<{ name: string; lastSuccessAt: string | null; lastError: string | null }>;
+    expect(providers.find((p) => p.name === "nusajejak")?.lastSuccessAt).toBeTruthy();
+    expect(providers.find((p) => p.name === "senandika-sunyi")?.lastError).toBe("UPSTREAM_ERROR");
+    expect(providers.find((p) => p.name === "wikipedia-id")?.lastSuccessAt).toBeTruthy();
+  });
+});

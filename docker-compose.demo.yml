@@ -35,6 +35,11 @@ services:
       INTEGRATION_API_KEY: ${INTEGRATION_API_KEY:?Set INTEGRATION_API_KEY in .env}
       MATERIAL_PROVIDER_URL: http://provider-sim:4200
       ACTIVITY_PROVIDER_URL: http://provider-sim:4200
+      NUSAJEJAK_API_URL: ${NUSAJEJAK_API_URL:-https://nusajejak.stei.site/api}
+      SENANDIKA_API_URL: ${SENANDIKA_API_URL:-https://senandika-sunyi.azmizaf.my.id/api}
+      SENANDIKA_API_KEY: ${SENANDIKA_API_KEY:-}
+      WIKIPEDIA_API_URL: ${WIKIPEDIA_API_URL:-https://id.wikipedia.org/api/rest_v1/page/summary/}
+      PROVIDER_TIMEOUT_MS: ${PROVIDER_TIMEOUT_MS:-2500}
     depends_on:
       provider-sim:
         condition: service_healthy
