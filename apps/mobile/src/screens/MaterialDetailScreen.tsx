@@ -5,7 +5,7 @@ import { SKILL_LABELS, partnerOf } from "../copy";
 import type { MainScreenProps } from "../navigation";
 import { speak } from "../speech";
 import { colors } from "../theme";
-import { materialText } from "../materialText";
+import { materialImage, materialText } from "../materialText";
 
 export function MaterialDetailScreen({ route }: MainScreenProps<"MaterialDetail">) {
   const { material } = route.params;
@@ -17,7 +17,7 @@ export function MaterialDetailScreen({ route }: MainScreenProps<"MaterialDetail"
       <Title>{material.title}</Title>
       <Body muted>{SKILL_LABELS[material.skillCode]}, tahap {material.level}</Body>
       {material.format === "VISUAL" && (
-        <Image source={{ uri: material.mediaUrl }} style={{ width: "100%", aspectRatio: 4 / 3, borderRadius: 14, backgroundColor: colors.nila100 }} accessibilityLabel={material.title} />
+        <Image source={materialImage(material.mediaUrl)} style={{ width: "100%", aspectRatio: 4 / 3, borderRadius: 14, backgroundColor: colors.nila100 }} accessibilityLabel={material.title} />
       )}
       {text && <Text style={[styles.body, { fontSize: 19, lineHeight: 29 }]}>{text}</Text>}
       {text && <Button label="Dengarkan" variant="quiet" onPress={() => setNoVoice(!speak(text))} />}

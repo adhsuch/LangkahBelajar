@@ -7,3 +7,8 @@ export function materialText(mediaUrl: string): string | null {
     return null;
   }
 }
+
+/** Image source for partner pictures. Wikimedia answers 403 to Android's default okhttp User-Agent, so name the app. */
+export function materialImage(uri: string) {
+  return { uri, headers: { "User-Agent": "LangkahBelajar/1.0 (id.nex.langkahbelajar)" } };
+}

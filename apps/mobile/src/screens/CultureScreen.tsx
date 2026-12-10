@@ -7,6 +7,7 @@ import type { TabScreenProps } from "../navigation";
 import { ApiService } from "../services/ApiService";
 import { colors, space } from "../theme";
 import { useLoad } from "../useLoad";
+import { materialImage } from "../materialText";
 
 const FORMAT_LABELS = { TEXT: "Bacaan", VISUAL: "Gambar", AUDIO: "Suara" };
 
@@ -55,7 +56,7 @@ export function CultureScreen({ navigation }: TabScreenProps<"Culture">) {
       {!catalog.loading &&
         partnerItems.map((item) => (
           <Card key={`${item.materialId}-${item.version}`} label={item.title} onPress={() => navigation.navigate("MaterialDetail", { material: item })}>
-            {item.format === "VISUAL" && <Image source={{ uri: item.mediaUrl }} style={{ width: "100%", height: 150, borderRadius: 10, backgroundColor: colors.nila100 }} accessibilityIgnoresInvertColors />}
+            {item.format === "VISUAL" && <Image source={materialImage(item.mediaUrl)} style={{ width: "100%", height: 150, borderRadius: 10, backgroundColor: colors.nila100 }} accessibilityIgnoresInvertColors />}
             <Text style={[styles.body, { fontWeight: "700" }]}>{item.title}</Text>
             <Text style={[styles.body, styles.muted]}>Sumber: {partnerOf(item.materialId)}. {FORMAT_LABELS[item.format]}, tahap {item.level}.</Text>
           </Card>

@@ -1,6 +1,6 @@
 import { DEFAULT_PREFERENCES, childCreateSchema, loginSchema, registerSchema } from "@langkahbelajar/shared";
 import { errorMessage, partnerOf } from "../copy";
-import { materialText } from "../materialText";
+import { materialImage, materialText } from "../materialText";
 import { ApiError } from "../services/ApiService";
 import { countableObjects, graphemes } from "../session/responses";
 import { validate } from "../validation";
@@ -48,6 +48,12 @@ describe("messages and partner content", () => {
   it("decodes text materials and ignores images", () => {
     expect(materialText("data:text/plain;charset=utf-8,Pura%20di%20Bali")).toBe("Pura di Bali");
     expect(materialText("https://example.test/foto.jpg")).toBeNull();
+  });
+
+  it("names the app when loading partner images, which Wikimedia requires", () => {
+    const source = materialImage("https://upload.wikimedia.org/wikipedia/commons/ubud.jpg");
+    expect(source.uri).toBe("https://upload.wikimedia.org/wikipedia/commons/ubud.jpg");
+    expect(source.headers["User-Agent"]).toMatch(/^LangkahBelajar\//);
   });
 });
 

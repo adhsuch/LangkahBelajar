@@ -303,3 +303,12 @@ Production verification: deployed manifest reports 73/73. All 73 public MP3 URLs
   - `npm test`: PASS. API 52/52, integration 18/18, mobile Jest 20/20.
   - `npm run test:e2e`: PASS (26/26).
   - Not done here: the STB copy at `https://nex.stei.site/api/testing.pdf` still serves the previous PDF until it is synced to the STB.
+
+- **Partner images on Android — 2026-12-10:**
+  - Symptom: NusaJejak picture cards were blank in the Android app but showed on the web.
+  - Cause: Wikimedia answers `403` to React Native's default `okhttp` User-Agent and to an empty one, and `200` when the app names itself. Checked with curl on a `thumb.wikimedia.org` image.
+  - Fix: `materialImage()` in `apps/mobile/src/materialText.ts` sends `User-Agent: LangkahBelajar/1.0 (id.nex.langkahbelajar)`. `CultureScreen` and `MaterialDetailScreen` use it. One new Jest test.
+  - `npm run typecheck`: PASS. `npm run lint`: PASS. `npm run build`: PASS.
+  - `npm test`: PASS. API 52/52, integration 18/18, mobile Jest 21/21.
+  - `npm run test:e2e`: PASS (26/26).
+  - Not yet confirmed on a device. The installed `Aplikasi_Release.apk` needs a new EAS build to include this fix; Expo Go picks it up on reload.
