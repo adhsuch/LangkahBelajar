@@ -31,6 +31,8 @@ Pasang Expo Go yang mendukung **SDK 58**. Di Android gunakan **Scan QR code** di
 
 [![QR sesi pengembangan Expo Go](docs/qr/langkahbelajar-expo-go.png)](https://nex.stei.site/api/expo-go)
 
+URL sesi aktif (diperbarui 10 Desember 2026, membutuhkan tunnel Metro aktif): `exps://c-ibrahimstei-fs3i2p-mxgzboaqryujkl0z.on.expo.app`
+
 [Buka halaman peluncur Expo Go](https://nex.stei.site/api/expo-go) jika membaca dari ponsel. `apps/mobile` adalah aplikasi **React Native (Expo SDK 58) native** dengan auth stack, 4 tab (*Anak, Kenal Budaya, Progres, Akun*), validasi form Zod, `ApiService.js` (Bearer token + `expo-secure-store`), dan 20 unit test Jest. Build `Aplikasi_Release.apk` disiapkan di `apps/mobile/eas.json` (profil `release-apk`).
 
 Untuk operator yang memulai ulang sesi Expo:
