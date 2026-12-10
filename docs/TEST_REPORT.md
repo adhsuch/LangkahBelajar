@@ -312,3 +312,20 @@ Production verification: deployed manifest reports 73/73. All 73 public MP3 URLs
   - `npm test`: PASS. API 52/52, integration 18/18, mobile Jest 21/21.
   - `npm run test:e2e`: PASS (26/26).
   - Not yet confirmed on a device. The installed `Aplikasi_Release.apk` needs a new EAS build to include this fix; Expo Go picks it up on reload.
+
+- **Nginx `/api` & `/api/docs` routing for partner checks (NusaJejak & Senandika Sunyi) — 2026-12-10:**
+  - Updated `deploy/nginx.conf` so `GET /api` and `GET /api/` redirect browser requests (`Accept: text/html`) to `/api/app/` and return `200 OK` JSON API metadata to API/CLI clients, and `GET /api/docs` / `/api/docs/` redirect to `/api/app/` (Swagger UI moved to `/api/swagger`).
+  - No TypeScript/JavaScript source files were modified; `npm` is not installed on this Fedora host, so the Node test suite was not re-run here.
+  - Deployed to STB host Nginx (`/etc/nginx/conf.d/langkahbelajar.conf`), `nginx -t` passed and reloaded. Live checks verified: `https://nex.stei.site/api` returns `200` JSON (API) and `302 -> https://nex.stei.site/api/app/` (browser); `https://nex.stei.site/api/docs` and `/api/docs/` return `302 -> https://nex.stei.site/api/app/`; `https://nex.stei.site/api/swagger` returns `200` `text/html`; `https://nex.stei.site/api/partner/skills` returns `401 INVALID_API_KEY` JSON without key (ready for NusaJejak's `X-API-Key`).
+
+- **Android Release APK rebuild (Wikimedia image fix, commit `99fd7b2`) — 2026-12-10:**
+  - Pre-build verification on commit `99fd7b2`:
+    - `npm run typecheck`: PASS.
+    - `npm run lint`: PASS.
+    - `npm run build`: PASS.
+    - `npm test`: PASS. Audio 73/73, API 52/52, integration 18/18, mobile Jest 21/21.
+    - `npm run test:e2e`: PASS (26/26).
+  - Built Android APK via `eas build --platform android --profile release-apk` under `@ibrahimstei/langkahbelajar-nex` (`264053f5-ada7-4c91-917c-6b5ac5f6ca9c`), build ID `135de38e-542b-4de4-a509-c3ffffd455a2`.
+  - Downloaded locally as `Aplikasi_Release.apk` (`78,736,487` bytes, gitignored; `sha256: f7ce6ba9f8d7908bfd8e5fb0449986493f50e5e9d2c5bf93bdcf1ed020ab0790`).
+  - Public STB tunnel probe: `GET https://nex.stei.site/api/health` returned `200 OK` on 5/5 requests (~133–177 ms).
+  - Pending: physical Android device verification (Kenal Budaya NusaJejak images, Materi image detail, and Berhitung Senandika Sunyi cards) and syncing the updated `docs/Laporan_Testing.pdf` (`97,438` bytes) to the STB.
