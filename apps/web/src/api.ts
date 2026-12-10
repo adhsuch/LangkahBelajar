@@ -74,6 +74,26 @@ export interface Child {
   role: "PARENT" | "TEACHER";
   isOwner: boolean;
 }
+export interface Caregiver {
+  id: string;
+  displayName: string;
+  role: "PARENT" | "TEACHER";
+  isOwner: boolean;
+  isYou: boolean;
+}
+export interface DashboardChild extends Child {
+  lastSessionAt: string | null;
+  sessionsLast7Days: number;
+  skills: { skillCode: SkillCode; currentLevel: number; maxLevel: number; status: SkillProgress["status"] }[];
+}
+export interface Report {
+  nickname: string;
+  from: string;
+  to: string;
+  sessionsCompleted: number;
+  skills: { skillCode: SkillCode; currentLevel: number; maxLevel: number; status: SkillProgress["status"]; completed: number; skipped: number; postponed: number; independent: number; withTaskHelp: number }[];
+  notes: { body: string; skillCode: SkillCode | null; createdAt: string; authorName: string }[];
+}
 export interface LearningProfile {
   preferences: Preferences;
   targets: SkillCode[];

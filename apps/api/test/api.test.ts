@@ -183,6 +183,9 @@ describe("child data access", () => {
       a.get(`/api/children/${childId}/notes`),
       a.post(`/api/children/${childId}/notes`).send({ body: "x" }),
       a.get(`/api/children/${childId}/summaries`),
+      a.get(`/api/children/${childId}/caregivers`),
+      a.delete(`/api/children/${childId}/caregivers/${randomUUID()}`),
+      a.get(`/api/children/${childId}/report`),
     ];
     for (const call of denied) expect((await call).status).toBe(404);
     expect((await a.get("/api/children").expect(200)).body.children).toEqual([]);
@@ -196,6 +199,29 @@ describe("child data access", () => {
     await parent.agent.post(`/api/children/${childId}/caregivers`).send({ email: teacher.email, role: "TEACHER" }).expect(201);
     await teacher.agent.get(`/api/children/${childId}/progress`).expect(200);
     await teacher.agent.post(`/api/children/${childId}/caregivers`).send({ email: third.email, role: "TEACHER" }).expect(403);
+  });
+
+  it("lists caregivers and lets the owner remove a teacher, who may also leave", async () => {
+    const parent = await caregiver();
+    const teacher = await caregiver();
+    const other = await caregiver();
+    const childId = await child(parent.agent);
+    for (const { email } of [teacher, other]) await parent.agent.post(`/api/children/${childId}/caregivers`).send({ email, role: "TEACHER" }).expect(201);
+    const { caregivers } = (await teacher.agent.get(`/api/children/${childId}/caregivers`).expect(200)).body;
+    expect(caregivers).toHaveLength(3);
+    expect(caregivers[0]).toMatchObject({ role: "PARENT", isOwner: true, isYou: false });
+    expect(JSON.stringify(caregivers)).not.toContain("@");
+    const owner = caregivers[0].id;
+    const teacherId = caregivers.find((row: { isYou: boolean }) => row.isYou).id;
+    const otherId = caregivers.find((row: { id: string }) => row.id !== owner && row.id !== teacherId).id;
+
+    await teacher.agent.delete(`/api/children/${childId}/caregivers/${otherId}`).expect(403);
+    await parent.agent.delete(`/api/children/${childId}/caregivers/${owner}`).expect(409);
+    await parent.agent.delete(`/api/children/${childId}/caregivers/${otherId}`).expect(204);
+    await other.agent.get(`/api/children/${childId}`).expect(404);
+    await teacher.agent.delete(`/api/children/${childId}/caregivers/${teacherId}`).expect(204);
+    await teacher.agent.get(`/api/children/${childId}/progress`).expect(404);
+    expect((await parent.agent.get(`/api/children/${childId}/caregivers`)).body.caregivers).toHaveLength(1);
   });
 
   it("rejects diagnosis fields on a profile", async () => {
@@ -435,6 +461,44 @@ describe("caregiver support", () => {
     const second = await child(agent);
     const session = await startedSession(agent, first);
     await agent.post(`/api/children/${second}/notes`).send({ body: "x", sessionId: session.id }).expect(422);
+  });
+});
+
+describe("dashboard and report", () => {
+  it("shows every accompanied child with recent sessions and skills ready to advance", async () => {
+    const teacher = await caregiver();
+    const parent = await caregiver();
+    const active = await child(parent.agent);
+    const quiet = await child(parent.agent);
+    for (const childId of [active, quiet]) await parent.agent.post(`/api/children/${childId}/caregivers`).send({ email: teacher.email, role: "TEACHER" }).expect(201);
+    await independentSession(parent.agent, active);
+    await independentSession(teacher.agent, active);
+
+    const { children } = (await teacher.agent.get("/api/dashboard").expect(200)).body;
+    expect(children.map((row: { id: string }) => row.id)).toEqual([active, quiet]);
+    expect(children[0]).toMatchObject({ role: "TEACHER", isOwner: false, sessionsLast7Days: 2, skills: [{ skillCode: "READING", currentLevel: 1, status: "NEXT_STAGE_OFFERED" }] });
+    expect(children[0].lastSessionAt).not.toBeNull();
+    expect(children[1]).toMatchObject({ sessionsLast7Days: 0, lastSessionAt: null, skills: [] });
+    expect((await (await caregiver()).agent.get("/api/dashboard").expect(200)).body.children).toEqual([]);
+    await request(app).get("/api/dashboard").expect(401);
+  });
+
+  it("reports a period with session totals, current stage, and notes", async () => {
+    const { agent } = await caregiver();
+    const childId = await child(agent);
+    await independentSession(agent, childId);
+    await agent.post(`/api/children/${childId}/notes`).send({ body: "Fokus membaca suku kata." }).expect(201);
+
+    const { report } = (await agent.get(`/api/children/${childId}/report`).expect(200)).body;
+    expect(report).toMatchObject({ nickname: "Anak Contoh", sessionsCompleted: 1, notes: [{ body: "Fokus membaca suku kata." }] });
+    expect(report.skills[0]).toMatchObject({ skillCode: "READING", completed: 1, independent: 1, currentLevel: 1 });
+    expect(Date.parse(report.to) - Date.parse(report.from)).toBe(29 * 86_400_000);
+
+    const past = (await agent.get(`/api/children/${childId}/report?from=2020-01-01&to=2020-01-31`).expect(200)).body.report;
+    expect(past).toMatchObject({ sessionsCompleted: 0, notes: [], skills: [{ skillCode: "READING", completed: 0 }] });
+    await agent.get(`/api/children/${childId}/report?from=2020-02-01&to=2020-01-01`).expect(400);
+    await agent.get(`/api/children/${childId}/report?from=2020-01-01&to=2022-01-01`).expect(400);
+    await agent.get(`/api/children/${childId}/report?from=kemarin`).expect(400);
   });
 });
 

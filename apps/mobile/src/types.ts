@@ -15,6 +15,18 @@ export interface Child {
   role: "PARENT" | "TEACHER";
   isOwner: boolean;
 }
+export interface DashboardChild extends Child {
+  lastSessionAt: string | null;
+  sessionsLast7Days: number;
+  skills: { skillCode: SkillCode; currentLevel: number; maxLevel: number; status: "PRACTICING" | "NEXT_STAGE_OFFERED" | "FINAL_STAGE_REACHED" }[];
+}
+export interface Caregiver {
+  id: string;
+  displayName: string;
+  role: "PARENT" | "TEACHER";
+  isOwner: boolean;
+  isYou: boolean;
+}
 export interface SessionStep {
   id: string;
   position: number;

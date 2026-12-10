@@ -256,6 +256,24 @@
       }
     },
     {
+      "name": "List caregivers of a child",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/children/{{id}}/caregivers",
+        "description": "List caregivers of a child"
+      }
+    },
+    {
+      "name": "Remove caregiver access or leave",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/children/{{id}}/caregivers/{{caregiverId}}",
+        "description": "Remove caregiver access or leave"
+      }
+    },
+    {
       "name": "Read learning profile",
       "request": {
         "method": "GET",
@@ -537,6 +555,24 @@
         "header": [],
         "url": "{{base_url}}/children/{{id}}/summaries",
         "description": "Read session summaries"
+      }
+    },
+    {
+      "name": "Read a printable period report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/children/{{id}}/report",
+        "description": "Read a printable period report"
+      }
+    },
+    {
+      "name": "Read the overview of every accompanied child",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/dashboard",
+        "description": "Read the overview of every accompanied child"
       }
     },
     {

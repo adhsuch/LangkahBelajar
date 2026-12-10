@@ -1096,7 +1096,191 @@
             }
           }
         }
+      },
+      "get": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "List caregivers of a child",
+        "responses": {
+          "200": {
+            "description": "Caregivers with role and owner flag; no email addresses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaregiversResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid caregiver session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "No valid caregiver session cookie"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Malformed, missing, or inaccessible record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "Malformed, missing, or inaccessible record"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected service or database error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Unexpected service or database error"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_children_id_caregivers"
       }
+    },
+    "/children/{id}/caregivers/{caregiverId}": {
+      "delete": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Remove caregiver access or leave",
+        "description": "The owner removes another caregiver; any other caregiver may remove only themself. The owner always keeps access.",
+        "responses": {
+          "204": {
+            "description": "Access removed"
+          },
+          "401": {
+            "description": "No valid caregiver session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "No valid caregiver session cookie"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Malformed, missing, or inaccessible record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "Malformed, missing, or inaccessible record"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the profile owner can remove another caregiver",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "OWNER_REQUIRED",
+                    "message": "Only the profile owner can remove another caregiver"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "OWNER_ACCESS_REQUIRED: the profile owner keeps access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "REQUEST_REJECTED",
+                    "message": "OWNER_ACCESS_REQUIRED: the profile owner keeps access"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected service or database error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Unexpected service or database error"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "delete_children_id_caregivers_caregiverId"
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Accessible child/session ID, or step ID from the session response."
+        },
+        {
+          "name": "caregiverId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Caregiver ID from GET /children/{id}/caregivers."
+        }
+      ]
     },
     "/children/{id}/learning-profile": {
       "parameters": [
@@ -3023,6 +3207,178 @@
           }
         },
         "operationId": "get_children_id_summaries"
+      }
+    },
+    "/children/{id}/report": {
+      "get": {
+        "tags": [
+          "Caregiver support"
+        ],
+        "summary": "Read a printable period report",
+        "responses": {
+          "200": {
+            "description": "Session totals per skill, current stage, and caregiver notes for the period",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid caregiver session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "No valid caregiver session cookie"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Malformed, missing, or inaccessible record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "Malformed, missing, or inaccessible record"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid dates, from after to, or a period over one year",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Invalid dates, from after to, or a period over one year"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected service or database error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Unexpected service or database error"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_children_id_report",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-11-11",
+            "description": "First day (Asia/Jakarta). Defaults to 29 days before to."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-12-10",
+            "description": "Last day (Asia/Jakarta). Defaults to today; the period is at most one year."
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Accessible child/session ID, or step ID from the session response."
+        }
+      ]
+    },
+    "/dashboard": {
+      "get": {
+        "tags": [
+          "Caregiver support"
+        ],
+        "summary": "Read the overview of every accompanied child",
+        "responses": {
+          "200": {
+            "description": "Recent sessions and skill stages per child",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid caregiver session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "No valid caregiver session cookie"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected service or database error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Unexpected service or database error"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_dashboard"
       }
     },
     "/materials": {
@@ -5218,6 +5574,260 @@
         },
         "required": [
           "summaries"
+        ]
+      },
+      "CaregiversResponse": {
+        "type": "object",
+        "properties": {
+          "caregivers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "PARENT",
+                    "TEACHER"
+                  ]
+                },
+                "isOwner": {
+                  "type": "boolean"
+                },
+                "isYou": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "displayName",
+                "role",
+                "isOwner",
+                "isYou"
+              ]
+            }
+          }
+        },
+        "required": [
+          "caregivers"
+        ]
+      },
+      "DashboardResponse": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "nickname": {
+                  "type": "string"
+                },
+                "isSample": {
+                  "type": "boolean"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "PARENT",
+                    "TEACHER"
+                  ]
+                },
+                "isOwner": {
+                  "type": "boolean"
+                },
+                "lastSessionAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sessionsLast7Days": {
+                  "type": "integer"
+                },
+                "skills": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "skillCode": {
+                        "$ref": "#/components/schemas/skillCode"
+                      },
+                      "currentLevel": {
+                        "type": "integer"
+                      },
+                      "maxLevel": {
+                        "type": "integer"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "PRACTICING",
+                          "NEXT_STAGE_OFFERED",
+                          "FINAL_STAGE_REACHED"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "skillCode",
+                      "currentLevel",
+                      "maxLevel",
+                      "status"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "nickname",
+                "isSample",
+                "role",
+                "isOwner",
+                "lastSessionAt",
+                "sessionsLast7Days",
+                "skills"
+              ]
+            }
+          }
+        },
+        "required": [
+          "children"
+        ]
+      },
+      "ReportResponse": {
+        "type": "object",
+        "properties": {
+          "report": {
+            "type": "object",
+            "properties": {
+              "nickname": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string",
+                "format": "date"
+              },
+              "to": {
+                "type": "string",
+                "format": "date"
+              },
+              "sessionsCompleted": {
+                "type": "integer"
+              },
+              "skills": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "skillCode": {
+                      "$ref": "#/components/schemas/skillCode"
+                    },
+                    "currentLevel": {
+                      "type": "integer"
+                    },
+                    "maxLevel": {
+                      "type": "integer"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PRACTICING",
+                        "NEXT_STAGE_OFFERED",
+                        "FINAL_STAGE_REACHED"
+                      ]
+                    },
+                    "completed": {
+                      "type": "integer"
+                    },
+                    "skipped": {
+                      "type": "integer"
+                    },
+                    "postponed": {
+                      "type": "integer"
+                    },
+                    "independent": {
+                      "type": "integer"
+                    },
+                    "withTaskHelp": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "skillCode",
+                    "currentLevel",
+                    "maxLevel",
+                    "status",
+                    "completed",
+                    "skipped",
+                    "postponed",
+                    "independent",
+                    "withTaskHelp"
+                  ]
+                }
+              },
+              "notes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "body": {
+                      "type": "string"
+                    },
+                    "skillCode": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/skillCode"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "authorName": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "body",
+                    "skillCode",
+                    "createdAt",
+                    "authorName"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "nickname",
+              "from",
+              "to",
+              "sessionsCompleted",
+              "skills",
+              "notes"
+            ]
+          }
+        },
+        "required": [
+          "report"
         ]
       },
       "MaterialsResponse": {

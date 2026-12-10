@@ -44622,6 +44622,7 @@ var noteCreateSchema = external_exports.strictObject({
   skillCode: skillCodeSchema.optional(),
   sessionId: external_exports.uuid().optional()
 });
+var reportQuerySchema = external_exports.strictObject({ from: external_exports.iso.date().optional(), to: external_exports.iso.date().optional() }).refine((value) => !value.from || !value.to || value.from <= value.to, { message: "from must not be after to", path: ["from"] }).refine((value) => !value.from || !value.to || Date.parse(value.to) - Date.parse(value.from) <= 365 * 864e5, { message: "The period is at most one year", path: ["to"] });
 var answerRuleSchema = external_exports.discriminatedUnion("type", [
   external_exports.object({ type: external_exports.literal("exact"), value: external_exports.string().min(1) }),
   external_exports.object({ type: external_exports.literal("ordered"), values: external_exports.array(external_exports.string().min(1)).min(2).max(10) }),

@@ -33,6 +33,7 @@ export function ProgressPage() {
         <h1>Progres {child.nickname}</h1>
         {progress.data && <p className="insight">{insight(child.nickname, skills)}</p>}
         <p className="fine">Setiap kemampuan dicatat terpisah. Ini catatan pendampingan, bukan diagnosis.</p>
+        <Link className="button quiet" to={`/children/${child.id}/report`}>Buat laporan periode</Link>
       </header>
       <ErrorNotice error={progress.error} />
       {progress.loading && !progress.data && <Loading />}

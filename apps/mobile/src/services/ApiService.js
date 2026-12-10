@@ -124,6 +124,16 @@ export const ApiService = {
   children: () => request("/children"),
   /** @returns {Promise<{ child: import("../types").Child }>} */
   createChild: (/** @type {unknown} */ input) => request("/children", json("POST", input)),
+  /** @returns {Promise<{ caregivers: import("../types").Caregiver[] }>} */
+  caregivers: (/** @type {string} */ childId) => request(`/children/${childId}/caregivers`),
+  /** @returns {Promise<unknown>} */
+  shareChild: (/** @type {string} */ childId, /** @type {{ email: string; role: "PARENT" | "TEACHER" }} */ input) => request(`/children/${childId}/caregivers`, json("POST", input)),
+  /** @returns {Promise<void>} */
+  removeCaregiver: (/** @type {string} */ childId, /** @type {string} */ caregiverId) => request(`/children/${childId}/caregivers/${caregiverId}`, { method: "DELETE" }),
+
+  // Caregiver support
+  /** @returns {Promise<{ children: import("../types").DashboardChild[] }>} */
+  dashboard: () => request("/dashboard"),
 
   // Stepwise learning
   /** @returns {Promise<{ progress: import("../types").SkillProgress[] }>} */

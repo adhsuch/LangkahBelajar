@@ -1,6 +1,6 @@
 # Development Status
 
-Last updated: 2026-12-09
+Last updated: 2026-12-10
 
 | Phase | Status |
 |---|---|
@@ -15,6 +15,7 @@ Last updated: 2026-12-09
 | 08 UI/UX and accessibility polish | Done, automated checks only |
 | 09 Final quality assurance | Public NEX and Tailscale passed without Ethernet on 2026-12-09; duplicate laptop connector disabled |
 | UI redesign (Engklek) | Done, see [DESIGN.md](DESIGN.md) |
+| School partnership stage 1 (shared caregiving) | Done: caregiver list and revoke, multi-child dashboard, printable period report. Organization accounts and licensing are not built |
 | Built-in Indonesian audio | 73/73 synthetic Indonesian clips supplied; playback and offline regression checks added |
 
 ## Open items
@@ -40,6 +41,8 @@ Last updated: 2026-12-09
 - Login rate limiting is per process, which fits the single STB instance.
 
 ## Decisions
+
+- Business model: free for families; schools (SLB) and clinics later pay per child per year for organization features. Stage 1 builds only on existing caregiver relations, with no payment or package selection in the app.
 
 - Development is in English, and the UI stays in Bahasa Indonesia.
 - The integration service is separate from the core, following Figure 1 of the paper.

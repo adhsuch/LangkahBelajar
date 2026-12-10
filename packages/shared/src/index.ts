@@ -110,6 +110,12 @@ export const noteCreateSchema = z.strictObject({
   sessionId: z.uuid().optional(),
 });
 
+/** A report period in whole days (YYYY-MM-DD, Asia/Jakarta). Missing dates default to the last 30 days. */
+export const reportQuerySchema = z
+  .strictObject({ from: z.iso.date().optional(), to: z.iso.date().optional() })
+  .refine((value) => !value.from || !value.to || value.from <= value.to, { message: "from must not be after to", path: ["from"] })
+  .refine((value) => !value.from || !value.to || Date.parse(value.to) - Date.parse(value.from) <= 365 * 86_400_000, { message: "The period is at most one year", path: ["to"] });
+
 export const answerRuleSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("exact"), value: z.string().min(1) }),
   z.object({ type: z.literal("ordered"), values: z.array(z.string().min(1)).min(2).max(10) }),

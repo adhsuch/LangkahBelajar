@@ -338,3 +338,13 @@ Production verification: deployed manifest reports 73/73. All 73 public MP3 URLs
   - `npm test`: PASS. API 52/52, integration 18/18, mobile Jest 23/23.
   - `npm run test:e2e`: PASS (26/26).
   - Not verified on a device yet: the STB was down (Cloudflare 1033) and the tablet was not connected. The voice and card changes need a new EAS APK build because `expo-speech` is a native module. The event step change ships with the Vercel deploy.
+
+- **School partnership stage 1: shared caregiving, dashboard, period report — 2026-12-10:**
+  - API: `GET /children/:id/caregivers` (no emails), `DELETE /children/:id/caregivers/:caregiverId` (owner removes others, others may only leave, the owner keeps access with `409 OWNER_ACCESS_REQUIRED`), `GET /dashboard` (every accompanied child with sessions in the last 7 days, last session, and skill stages), and `GET /children/:id/report?from&to` (default last 30 days, at most one year, Asia/Jakarta days). OpenAPI, Postman, Swagger HTML, `API_SPEC.md`, and README updated.
+  - Web: the child list becomes a dashboard with "Siap naik tahap" and "Belum latihan minggu ini" tags; Profil shows who accompanies the child, with revoke and leave; Progres links to a printable report ("Cetak atau simpan PDF").
+  - Android: the child cards show the same weekly summary and tags; a new Pendamping screen lists, shares, revokes, and leaves.
+  - `npm run typecheck`: PASS. `npm run lint`: PASS. `npm run build`: PASS.
+  - `npm test`: PASS. API 55/55 (3 new: caregiver list and revoke rules, dashboard, report periods and validation; the access test now also covers the 3 new child routes), integration 18/18, mobile Jest 23/23.
+  - `npm run test:e2e`: first run 27/28. axe flagged `scrollable-region-focusable` on the report table at phone width; the table region is now focusable and labelled. Rerun: PASS (28/28), including new dashboard and report journeys and report checks for accessibility and screen fit.
+  - Print: the first PDF cut off the last table column; print CSS now lets the table fit A4. Example output: `docs/screenshots/school-report-example.pdf`. Screenshots: `docs/screenshots/school-*.png` (synthetic data).
+  - Not verified: the Android screens on a device (no device connected, STB down with Cloudflare 1033); they need a new APK build. The print CSS change came after the 28/28 run and affects print media only.

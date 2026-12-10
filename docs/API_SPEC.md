@@ -30,6 +30,8 @@ Every route that touches child data checks the caregiver-child relationship and 
 | GET, POST | `/children` | Create with `{ nickname, targets, preferences, initialNotes? }`. Extra fields such as `diagnosis` return 400 |
 | GET, PATCH | `/children/:id` | `{ nickname }` |
 | POST | `/children/:id/caregivers` | Added: owner shares access, `{ email, role }` |
+| GET | `/children/:id/caregivers` | Added: caregivers with role, owner flag, and `isYou`; no emails |
+| DELETE | `/children/:id/caregivers/:caregiverId` | Added: owner removes a caregiver, others may only leave; the owner keeps access (`409 OWNER_ACCESS_REQUIRED`) |
 | GET, PATCH | `/children/:id/learning-profile` | `{ preferences?, targets?, initialNotes? }` |
 | GET | `/skills` | Skill codes and stages |
 | GET | `/children/:id/skills` | Per-skill state |
@@ -70,6 +72,8 @@ Answer types are `choice`, `order`, `completed`, and `caregiver_confirmed`. The 
 | GET | `/children/:id/notes` | Added: optional `?skill=` |
 | POST | `/children/:id/notes` | `{ body, skillCode?, sessionId? }` |
 | GET | `/children/:id/summaries` | Added: read-only `SessionCompleted` summaries |
+| GET | `/children/:id/report?from&to` | Added: period report (default last 30 days, at most one year) with totals per skill, current stage, and notes |
+| GET | `/dashboard` | Added: every accompanied child with sessions in the last 7 days, last session, and skill stages |
 
 ## Materials and integration
 

@@ -78,6 +78,34 @@ test("caregiver and child complete a session, then review progress", async ({ pa
   await page.getByRole("button", { name: "Simpan catatan" }).click();
   await expect(page.getByText("Lebih nyaman memakai suara.")).toBeVisible();
   expect(await noHorizontalScroll(page)).toBe(true);
+
+  await page.getByRole("link", { name: "Buat laporan periode" }).click();
+  await expect(page.getByText("1 sesi selesai")).toBeVisible();
+  await expect(page.getByRole("rowheader", { name: "Membaca" })).toBeVisible();
+  await expect(page.getByText("Lebih nyaman memakai suara.")).toBeVisible();
+  await page.getByLabel("Dari tanggal").fill("2020-01-01");
+  await page.getByLabel("Sampai tanggal").fill("2020-01-31");
+  await page.getByRole("button", { name: "Tampilkan" }).click();
+  await expect(page.getByText("0 sesi selesai")).toBeVisible();
+  await expect(page.getByText("Belum ada catatan dalam periode ini.")).toBeVisible();
+});
+
+test("a caregiver of several children sees each child's week and who accompanies them", async ({ page }) => {
+  const firstId = await registerWithChild(page, "Raka");
+  await page.goto("/children/new");
+  await page.getByLabel("Nama panggilan").fill("Sari");
+  for (let i = 0; i < 3; i += 1) await page.getByRole("button", { name: "Lanjut" }).click();
+  await page.getByRole("button", { name: /Langsung ke beranda/ }).click();
+  await page.goto("/");
+  await expect(page.getByText("Ringkasan 7 hari terakhir")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Raka.*0 sesi dalam 7 hari/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Sari.*Belum latihan minggu ini/ })).toBeVisible();
+  expect(await noHorizontalScroll(page)).toBe(true);
+
+  await page.goto(`/children/${firstId}/settings`);
+  await expect(page.getByText("Pendamping Contoh (Anda)")).toBeVisible();
+  await expect(page.getByText("Orang tua, pemilik profil")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Berhenti mendampingi|Cabut akses/ })).toHaveCount(0);
 });
 
 test("a child cannot reach the caregiver space without the exit gate", async ({ page }) => {
@@ -210,6 +238,9 @@ test("key screens have no serious accessibility violations", async ({ page }) =>
   await page.getByRole("link", { name: "Progres", exact: true }).click();
   await page.getByRole("heading", { name: "Ringkasan sesi" }).waitFor();
   await check("progress");
+  await page.getByRole("link", { name: "Buat laporan periode" }).click();
+  await page.getByText(/sesi selesai/).waitFor();
+  await check("report");
   await page.getByRole("link", { name: "Profil", exact: true }).click();
   await page.getByRole("button", { name: "Simpan profil" }).waitFor();
   await check("settings");
@@ -230,7 +261,7 @@ test("key screens fit phone, tablet, laptop, and desktop", async ({ page }) => {
   const childId = await registerWithChild(page);
   await page.getByText(/Pukul/).waitFor();
   await fits("home");
-  for (const [path, heading] of [["progress", "Ringkasan sesi"], ["materials", "Materi tersimpan"], ["settings", "Profil"]] as const) {
+  for (const [path, heading] of [["progress", "Ringkasan sesi"], ["report", "Laporan belajar"], ["materials", "Materi tersimpan"], ["settings", "Profil"]] as const) {
     await page.goto(`/children/${childId}/${path}`);
     await page.getByRole("heading", { name: heading }).first().waitFor();
     await fits(path);

@@ -1,9 +1,10 @@
 import { accountUpdateSchema, childUpdateSchema, learningProfileUpdateSchema, passwordChangeSchema, shareChildSchema } from "@langkahbelajar/shared";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { api, useLoad, type LearningProfile, type User } from "../api";
+import { api, useLoad, type Caregiver, type LearningProfile, type User } from "../api";
 import { useAuth, useChild } from "../App";
 import { exitChildMode } from "../childMode";
+import { ROLE_LABELS } from "../copy";
 import { ErrorNotice, Field, LivePreview, Loading, Notice, PasswordField, PreferenceFields, SkillPicker, TextArea, validate } from "../components";
 import { Icon } from "../ui/Icon";
 
@@ -43,7 +44,7 @@ export function SettingsPage() {
           <ErrorNotice error={error} />
           {loading && !data && <Loading />}
           {data && <ProfileForm key={child.id} initial={data.learningProfile} />}
-          {child.isOwner && <ShareForm />}
+          <CaregiversPanel />
         </>
       )}
       {tab === "account" && <AccountSection />}
@@ -91,8 +92,10 @@ function ProfileForm({ initial }: { initial: LearningProfile }) {
   );
 }
 
-function ShareForm() {
+function CaregiversPanel() {
   const { child } = useChild();
+  const navigate = useNavigate();
+  const list = useLoad(() => api<{ caregivers: Caregiver[] }>(`/children/${child.id}/caregivers`), [child.id]);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<"PARENT" | "TEACHER">("TEACHER");
   const [fieldError, setFieldError] = useState<string>();
@@ -106,26 +109,57 @@ function ShareForm() {
     void save(async () => {
       await api(`/children/${child.id}/caregivers`, { method: "POST", body: result.data });
       setEmail("");
+      await list.reload();
     }, "Akses pendamping ditambahkan.");
+  }
+
+  function remove(caregiver: Caregiver) {
+    const question = caregiver.isYou
+      ? `Berhenti mendampingi ${child.nickname}? Anda tidak akan bisa melihat progresnya lagi.`
+      : `Cabut akses ${caregiver.displayName} untuk ${child.nickname}?`;
+    if (!window.confirm(question)) return;
+    void save(async () => {
+      await api(`/children/${child.id}/caregivers/${caregiver.id}`, { method: "DELETE" });
+      if (caregiver.isYou) navigate("/", { replace: true });
+      else await list.reload();
+    }, "Akses pendamping dicabut.");
   }
 
   return (
     <section className="panel">
       <h2>Dampingi bersama</h2>
-      <p>Ajak guru atau orang tua lain untuk melihat dan mendampingi {child.nickname}. Mereka perlu punya akun lebih dulu.</p>
-      <form className="share-form" onSubmit={submit} noValidate>
-        <ErrorNotice error={error} />
-        {saved && <Notice tone="good">{saved}</Notice>}
-        <Field label="Email pendamping" type="email" autoCapitalize="none" value={email} error={fieldError} onChange={(e) => setEmail(e.target.value)} />
-        <div className="field">
-          <label htmlFor="share-role">Peran</label>
-          <select id="share-role" value={role} onChange={(e) => setRole(e.target.value as "PARENT" | "TEACHER")}>
-            <option value="TEACHER">Guru</option>
-            <option value="PARENT">Orang tua</option>
-          </select>
-        </div>
-        <button className="button quiet" disabled={busy}>Tambahkan pendamping</button>
-      </form>
+      <p>Orang tua dan guru melihat progres, catatan, dan ringkasan sesi {child.nickname} yang sama.</p>
+      <ErrorNotice error={error ?? list.error} />
+      {saved && <Notice tone="good">{saved}</Notice>}
+      <ul className="caregiver-list">
+        {list.data?.caregivers.map((caregiver) => (
+          <li key={caregiver.id}>
+            <span>
+              <strong>{caregiver.displayName}{caregiver.isYou ? " (Anda)" : ""}</strong>
+              <span className="muted"> {ROLE_LABELS[caregiver.role]}{caregiver.isOwner ? ", pemilik profil" : ""}</span>
+            </span>
+            {!caregiver.isOwner && (child.isOwner || caregiver.isYou) && (
+              <button type="button" className="button quiet" disabled={busy} onClick={() => remove(caregiver)}>
+                {caregiver.isYou ? "Berhenti mendampingi" : "Cabut akses"}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {child.isOwner && (
+        <form className="share-form" onSubmit={submit} noValidate>
+          <p className="fine">Ajak guru atau orang tua lain. Mereka perlu punya akun lebih dulu.</p>
+          <Field label="Email pendamping" type="email" autoCapitalize="none" value={email} error={fieldError} onChange={(e) => setEmail(e.target.value)} />
+          <div className="field">
+            <label htmlFor="share-role">Peran</label>
+            <select id="share-role" value={role} onChange={(e) => setRole(e.target.value as "PARENT" | "TEACHER")}>
+              <option value="TEACHER">Guru</option>
+              <option value="PARENT">Orang tua</option>
+            </select>
+          </div>
+          <button className="button quiet" disabled={busy}>Tambahkan pendamping</button>
+        </form>
+      )}
     </section>
   );
 }

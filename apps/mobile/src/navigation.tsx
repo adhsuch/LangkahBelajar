@@ -8,6 +8,7 @@ import { Loading } from "./components/ui";
 import { useAuth } from "./context/AuthContext";
 import { AccountScreen } from "./screens/AccountScreen";
 import { AddChildScreen } from "./screens/AddChildScreen";
+import { CaregiversScreen } from "./screens/CaregiversScreen";
 import { ChildrenScreen } from "./screens/ChildrenScreen";
 import { CultureScreen } from "./screens/CultureScreen";
 import { LoginScreen } from "./screens/LoginScreen";
@@ -23,6 +24,7 @@ export type TabParams = { Children: undefined; Culture: undefined; Progress: { c
 export type MainStackParams = {
   Tabs: NavigatorScreenParams<TabParams>;
   AddChild: undefined;
+  Caregivers: { childId: string; nickname: string; isOwner: boolean };
   MaterialDetail: { material: Material };
   Session: { sessionId: string; nickname: string };
 };
@@ -75,6 +77,7 @@ export function RootNavigator() {
         <MainStack.Navigator screenOptions={header}>
           <MainStack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
           <MainStack.Screen name="AddChild" component={AddChildScreen} options={{ title: "Tambah anak" }} />
+          <MainStack.Screen name="Caregivers" component={CaregiversScreen} options={{ title: "Pendamping" }} />
           <MainStack.Screen name="MaterialDetail" component={MaterialDetailScreen} options={{ title: "Materi" }} />
           {/* Ruang Anak: no header and no swipe-back, leaving takes the caregiver exit gate. */}
           <MainStack.Screen name="Session" component={SessionScreen} options={{ headerShown: false, gestureEnabled: false }} />

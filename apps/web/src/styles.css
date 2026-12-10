@@ -643,3 +643,31 @@ legend { padding: 0; margin-bottom: 0.5rem; }
   .sheet[open] { transform: none; }
   @starting-style { .sheet[open], .task, .reveal { transform: none; } }
 }
+
+/* Dashboard cards, caregiver access, and period report */
+.child-card { display: grid; gap: 0.25rem; min-width: 0; }
+.child-card .muted { font-size: 0.9rem; }
+.tag { justify-self: start; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+.tag-good { background: var(--daun-200); color: #174f3a; }
+.tag-warn { background: var(--clay-100); color: var(--clay-700); }
+.caregiver-list { display: grid; gap: 0.5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.caregiver-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0; border-bottom: 1px solid var(--slate-200); }
+.share-form > .fine { grid-column: 1 / -1; margin: 0; }
+.report-period { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem; }
+.report-period .field { margin: 0; }
+.table-wrap { overflow-x: auto; }
+.report table { width: 100%; border-collapse: collapse; background: var(--surface); }
+.report th, .report td { padding: 0.55rem 0.7rem; text-align: left; vertical-align: top; border: 1px solid var(--slate-200); }
+.report thead th { background: var(--nila-100); }
+.note-list { display: grid; gap: 0.75rem; padding: 0; list-style: none; }
+.note-list li { padding: 0.75rem 1rem; background: var(--surface); border: 1px solid var(--slate-200); border-radius: 12px; }
+.note-list p { margin: 0 0 0.25rem; }
+
+@media print {
+  .topbar, .tabs, .no-print { display: none !important; }
+  body, .page, .report table, .note-list li { background: #fff; }
+  .report th, .report td { border-color: #888; padding: 0.35rem 0.45rem; }
+  .report table { font-size: 10pt; }
+  .table-wrap { overflow: visible; }
+  .page { padding: 0; min-height: 0; }
+}

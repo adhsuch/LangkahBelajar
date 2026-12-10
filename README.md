@@ -190,11 +190,11 @@ The health endpoint is public. Use a synthetic caregiver account for application
 | Health and partner access | `GET /health`, `GET /partner/skills` |
 | Account | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/password`; `GET/PATCH /auth/me` |
 | Children and skills | `GET/POST /children`, `GET/PATCH /children/:id`, `GET /skills`, `GET /children/:id/skills` |
-| Profiles and caregivers | `GET/PATCH /children/:id/learning-profile`, `POST /children/:id/caregivers` |
+| Profiles and caregivers | `GET/PATCH /children/:id/learning-profile`, `GET/POST /children/:id/caregivers`, `DELETE /children/:id/caregivers/:caregiverId` |
 | Sessions | `POST /children/:id/sessions`, `GET /children/:id/sessions/resumable`, `GET /sessions/:id` |
 | Session actions | `PATCH /sessions/:id/{start,pause,resume,stop}`, `POST /sessions/:id/steps/:stepId/{results,advance}` |
 | Progress | `GET /children/:id/progress`, `GET /children/:id/progress/:skillCode`, `POST /children/:id/progress/:skillCode/review` |
-| Caregiver support | `GET/PATCH /children/:id/routines`, `GET/POST /children/:id/notes`, `GET /children/:id/summaries` |
+| Caregiver support | `GET/PATCH /children/:id/routines`, `GET/POST /children/:id/notes`, `GET /children/:id/summaries`, `GET /children/:id/report`, `GET /dashboard` |
 | Materials and integration | `GET /materials`, `GET /materials/stored`, `GET /activities`, `GET /integrations/status` |
 
 ### Example requests

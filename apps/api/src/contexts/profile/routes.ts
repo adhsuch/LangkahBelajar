@@ -1,6 +1,6 @@
 import { childCreateSchema, childUpdateSchema, learningProfileUpdateSchema, shareChildSchema } from "@langkahbelajar/shared";
 import { Router } from "express";
-import { AppError, notFound } from "../../lib/errors";
+import { AppError, notFound, parseId } from "../../lib/errors";
 import { isUniqueViolation, prisma } from "../../lib/prisma";
 import { assertChildAccess, authorizedChildId, currentUser, requireAuth } from "../identity/access";
 import { authLimiter } from "../identity/routes";
@@ -71,6 +71,38 @@ profileRouter.post("/children/:id/caregivers", authLimiter, async (req, res) => 
     throw error;
   }
   res.status(201).json({ caregiver: { displayName: caregiver.displayName, role: input.role } });
+});
+
+profileRouter.get("/children/:id/caregivers", async (req, res) => {
+  const childId = await authorizedChildId(req);
+  const relations = await prisma.caregiverChildRelation.findMany({
+    where: { childId },
+    include: { caregiver: { select: { displayName: true } } },
+    orderBy: [{ isOwner: "desc" }, { createdAt: "asc" }],
+  });
+  const me = currentUser(req).id;
+  res.json({
+    caregivers: relations.map((relation) => ({
+      id: relation.caregiverId,
+      displayName: relation.caregiver.displayName,
+      role: relation.role,
+      isOwner: relation.isOwner,
+      isYou: relation.caregiverId === me,
+    })),
+  });
+});
+
+// The owner removes others; anyone else may only leave. The owner never loses access, so a child always has a caregiver.
+profileRouter.delete("/children/:id/caregivers/:caregiverId", async (req, res) => {
+  const childId = await authorizedChildId(req);
+  const me = currentUser(req).id;
+  const caller = await assertChildAccess(me, childId);
+  const target = await prisma.caregiverChildRelation.findUnique({ where: { caregiverId_childId: { caregiverId: parseId(req.params.caregiverId), childId } } });
+  if (!target) throw notFound();
+  if (target.isOwner) throw new AppError(409, "OWNER_ACCESS_REQUIRED", "The profile owner keeps access");
+  if (!caller.isOwner && target.caregiverId !== me) throw new AppError(403, "OWNER_REQUIRED", "Only the profile owner can remove another caregiver");
+  await prisma.caregiverChildRelation.delete({ where: { caregiverId_childId: { caregiverId: target.caregiverId, childId } } });
+  res.status(204).end();
 });
 
 async function learningProfileView(childId: string) {

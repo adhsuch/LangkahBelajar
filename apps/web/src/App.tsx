@@ -9,6 +9,7 @@ import { HomePage, StarterPage } from "./pages/home";
 import { MaterialsPage, OfflinePage } from "./pages/materials";
 import { PlayPage } from "./pages/play";
 import { ProgressPage } from "./pages/progress";
+import { ReportPage } from "./pages/report";
 import { SessionPage } from "./pages/session";
 import { SettingsPage } from "./pages/settings";
 import { Icon, type IconName } from "./ui/Icon";
@@ -122,6 +123,7 @@ export function App() {
                 <Route index element={<HomePage />} />
                 <Route path="starter" element={<StarterPage />} />
                 <Route path="progress" element={<ProgressPage />} />
+                <Route path="report" element={<ReportPage />} />
                 <Route path="materials" element={<MaterialsPage />} />
                 <Route path="settings" element={<SettingsPage />} />
               </Route>

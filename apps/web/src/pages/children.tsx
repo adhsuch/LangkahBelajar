@@ -1,8 +1,9 @@
 import { childCreateSchema, type SkillCode } from "@langkahbelajar/shared";
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { api, useLoad, type Child } from "../api";
+import { api, useLoad, type Child, type DashboardChild } from "../api";
 import { useAuth } from "../App";
+import { SKILL_LABELS } from "../copy";
 import { ErrorNotice, Field, LivePreview, Loading, PreferenceFields, SkillPicker, TextArea, initialPreferences, validate } from "../components";
 import { Icon } from "../ui/Icon";
 import { Pipit } from "../ui/Pipit";
@@ -10,7 +11,7 @@ import { Engklek, type TileState } from "../ui/Engklek";
 
 export function ChildrenPage() {
   const { user } = useAuth();
-  const { data, error, loading } = useLoad(() => api<{ children: Child[] }>("/children"), []);
+  const { data, error, loading } = useLoad(() => api<{ children: DashboardChild[] }>("/dashboard"), []);
   if (loading && !data) return <main className="page narrow"><Loading /></main>;
   if (data?.children.length === 1) return <Navigate to={`/children/${data.children[0]!.id}`} replace />;
 
@@ -45,20 +46,34 @@ export function ChildrenPage() {
     <main className="page page-full">
       <p className="auth-brand dark"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="32" height="32" /> LangkahBelajar</p>
       <h1>Siapa yang belajar hari ini?</h1>
+      <p className="muted">Ringkasan 7 hari terakhir untuk setiap anak yang Anda dampingi.</p>
       <ErrorNotice error={error} />
       <ul className="child-list">
-        {data?.children.map((child) => (
-          <li key={child.id}>
-            <Link to={`/children/${child.id}`}>
-              <Pipit className="pipit-small" />
-              <strong>{child.nickname}</strong>
-              {child.isSample && <span className="muted">data contoh</span>}
-            </Link>
-          </li>
-        ))}
+        {data?.children.map((child) => <ChildCard key={child.id} child={child} />)}
       </ul>
       <Link className="button quiet" to="/children/new"><Icon name="plus" size={20} /> Tambah anak</Link>
     </main>
+  );
+}
+
+function ChildCard({ child }: { child: DashboardChild }) {
+  const ready = child.skills.filter((skill) => skill.status === "NEXT_STAGE_OFFERED").map((skill) => SKILL_LABELS[skill.skillCode]);
+  return (
+    <li>
+      <Link to={`/children/${child.id}`}>
+        <Pipit className="pipit-small" />
+        <span className="child-card">
+          <strong>{child.nickname}</strong>
+          {child.isSample && <span className="muted">data contoh</span>}
+          <span className="muted">
+            {child.sessionsLast7Days} sesi dalam 7 hari.{" "}
+            {child.lastSessionAt ? `Terakhir ${new Date(child.lastSessionAt).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}.` : "Belum ada sesi."}
+          </span>
+          {ready.length > 0 && <span className="tag tag-good">Siap naik tahap: {ready.join(", ")}</span>}
+          {child.sessionsLast7Days === 0 && <span className="tag tag-warn">Belum latihan minggu ini</span>}
+        </span>
+      </Link>
+    </li>
   );
 }
 

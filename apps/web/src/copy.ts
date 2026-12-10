@@ -44,6 +44,8 @@ export const REASON_LABELS: Record<string, string> = {
   STARTER: "Aktivitas awal, bukan tes.",
 };
 
+export const ROLE_LABELS = { PARENT: "Orang tua", TEACHER: "Guru" } as const;
+
 export const DAY_LABELS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 export const DAY_SHORT = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
@@ -60,7 +62,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   SESSION_NOT_ACTIVE: "Sesi sedang tidak berjalan. Lanjutkan sesi dulu.",
   STEP_NOT_CURRENT: "Langkah ini sudah berganti. Halaman akan menampilkan langkah terbaru.",
   IDEMPOTENCY_CONFLICT: "Jawaban ini sudah tercatat. Lanjutkan ke langkah berikutnya.",
-  OWNER_REQUIRED: "Hanya pemilik profil yang dapat membagikan akses.",
+  OWNER_REQUIRED: "Hanya pemilik profil yang dapat mengatur akses pendamping lain.",
+  OWNER_ACCESS_REQUIRED: "Pemilik profil selalu tetap memiliki akses.",
   ALREADY_SHARED: "Pendamping ini sudah memiliki akses.",
   INVALID_CURRENT_PASSWORD: "Kata sandi saat ini belum cocok.",
   NO_PENDING_RECOMMENDATION: "Belum ada rekomendasi tahap untuk ditinjau.",
