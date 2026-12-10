@@ -86,6 +86,8 @@ const WIKI_TITLES: Record<string, string> = {
   "museum-kaa": "Museum_Konferensi_Asia_Afrika",
 };
 
+const DAY_FORMAT = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
+
 function parseList<T>(payload: unknown, schema: z.ZodType<T>, onRejected?: (count: number) => void): T[] {
   const rawList = Array.isArray(payload)
     ? payload
@@ -289,19 +291,27 @@ export function translateNusaJejakEventsToActivities(
 ): Activity[] {
   if (skillCode !== "ENGAGEMENT" && skillCode !== "ROUTINE") return [];
   const events = parseList(payload, nusaJejakEventSchema, onRejected).filter((ev) => !ev.status || ev.status === "PUBLISHED");
-  return events.slice(0, 2).map((ev) =>
-    activitySchema.parse({
+  return events.slice(0, 2).map((ev) => {
+    const place = ev.destination?.name ?? ev.meetingPoint ?? "komunitas lokal";
+    const day = ev.startAt && !Number.isNaN(Date.parse(ev.startAt)) ? DAY_FORMAT.format(new Date(ev.startAt)) : null;
+    const about = `Kegiatannya di ${place}${day ? `, ${day}` : ""}.${ev.description ? ` ${ev.description}` : ""}`;
+    return activitySchema.parse({
       activityId: `nusajejak-evt-${slugId(ev.id)}-l${level}`,
-      version: "1",
+      // Version 2 carries the event details; the core caches activities by id and version.
+      version: "2",
       skillCode,
       level,
       title: clip(`Kegiatan Budaya: ${ev.title}`, 120),
-      steps: [{ instruction: clip(`Amati kegiatan ${ev.title} di ${ev.destination?.name ?? ev.meetingPoint ?? "komunitas lokal"} bersama pendamping.`, 300) }],
+      steps: [
+        { instruction: clip(`Dengarkan pendamping membacakan info kegiatan ${ev.title}.`, 300) },
+        { instruction: clip(about, 300) },
+        { instruction: "Ceritakan satu hal yang kamu suka dari kegiatan ini." },
+      ],
       response: { kind: "done" },
-      hint: "Tekan selesai setelah membaca info kegiatan bersama pendamping.",
+      hint: "Pendamping membacakan info kegiatan, lalu anak bercerita. Tekan Sudah di setiap langkah.",
       answerRule: { type: "completion" },
-    }),
-  );
+    });
+  });
 }
 
 export function translateSenandikaDestinationsToMaterials(

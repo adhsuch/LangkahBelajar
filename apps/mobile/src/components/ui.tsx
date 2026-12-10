@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import { useState, type ReactNode } from "react";
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ImageStyle, type TextInputProps } from "react-native";
 import { errorMessage } from "../copy";
+import { materialImage } from "../materialText";
 import { colors, radius, space, touch } from "../theme";
 
 export function Screen({ children }: { children: ReactNode }) {
@@ -93,6 +94,19 @@ export function Card({ children, onPress, label }: { children: ReactNode; onPres
   );
 }
 
+/** A partner picture that shows a short message instead of an empty box when it cannot load. */
+export function PartnerImage({ uri, label, style }: { uri: string; label?: string; style: ImageStyle }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <View style={[style, styles.imageMissing]}>
+        <Text style={[styles.body, styles.muted]}>Gambar belum bisa dimuat.</Text>
+      </View>
+    );
+  }
+  return <Image source={materialImage(uri)} style={[style, { backgroundColor: colors.nila100 }]} accessibilityLabel={label} accessibilityIgnoresInvertColors onError={() => setFailed(true)} />;
+}
+
 export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: selected }} accessibilityLabel={label} onPress={onPress} style={[styles.chip, selected && styles.chipOn]}>
@@ -127,6 +141,7 @@ export const styles = StyleSheet.create({
   notice_good: { backgroundColor: colors.daun200 },
   notice_error: { backgroundColor: colors.dangerBg },
   center: { alignItems: "center", justifyContent: "center", gap: space.md, padding: space.lg },
+  imageMissing: { backgroundColor: colors.nila100, alignItems: "center", justifyContent: "center", padding: space.md },
   card: { backgroundColor: colors.surface, borderRadius: radius, padding: space.md, gap: space.sm, borderWidth: 1, borderColor: colors.slate200 },
   chip: { minHeight: 44, borderRadius: 22, paddingHorizontal: space.md, justifyContent: "center", borderWidth: 2, borderColor: colors.nila200, backgroundColor: colors.surface },
   chipOn: { backgroundColor: colors.nila700, borderColor: colors.nila700 },

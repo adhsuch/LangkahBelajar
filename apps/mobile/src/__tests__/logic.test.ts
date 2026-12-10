@@ -4,6 +4,7 @@ import { materialImage, materialText } from "../materialText";
 import { ApiError } from "../services/ApiService";
 import { countableObjects, graphemes } from "../session/responses";
 import { validate } from "../validation";
+import { pickIndonesianVoice } from "../voice";
 
 describe("form validation", () => {
   it("rejects an invalid login with Indonesian messages per field", () => {
@@ -66,5 +67,22 @@ describe("counting pictures", () => {
     expect(countableObjects("🍎🍎 + 🍎")).toEqual(["🍎", "🍎", "+", "🍎"]);
     expect(countableObjects("A B")).toEqual([]);
     expect(countableObjects(undefined)).toEqual([]);
+  });
+});
+
+describe("device voice for partner texts", () => {
+  it("picks an Indonesian voice, preferring one installed on the device", () => {
+    const voices = [
+      { identifier: "en-us-x-sfg-local", language: "en-US" },
+      { identifier: "id-id-x-idd-network", language: "id-ID" },
+      { identifier: "id-id-x-idd-local", language: "id-ID" },
+    ];
+    expect(pickIndonesianVoice(voices)).toBe("id-id-x-idd-local");
+    expect(pickIndonesianVoice([{ identifier: "in-legacy", language: "in_ID" }])).toBe("in-legacy");
+  });
+
+  it("never falls back to another language", () => {
+    expect(pickIndonesianVoice([{ identifier: "en-us-x-sfg-local", language: "en-US" }])).toBeNull();
+    expect(pickIndonesianVoice([])).toBeNull();
   });
 });

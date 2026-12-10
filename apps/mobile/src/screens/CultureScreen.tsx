@@ -1,13 +1,13 @@
 import { SKILLS, SKILL_CODES, type SkillCode } from "@langkahbelajar/shared";
 import { useState } from "react";
-import { Image, ScrollView, Text, View } from "react-native";
-import { Body, Card, Chip, Empty, ErrorNotice, Loading, Notice, Screen, Title, styles } from "../components/ui";
+import { ScrollView, Text, View } from "react-native";
+import { Body, Card, Chip, Empty, ErrorNotice, Loading, Notice, PartnerImage, Screen, Title, styles } from "../components/ui";
 import { PROVIDER_LABELS, SKILL_LABELS, partnerOf } from "../copy";
 import type { TabScreenProps } from "../navigation";
 import { ApiService } from "../services/ApiService";
-import { colors, space } from "../theme";
+import { space } from "../theme";
 import { useLoad } from "../useLoad";
-import { materialImage } from "../materialText";
+import { materialText } from "../materialText";
 
 const FORMAT_LABELS = { TEXT: "Bacaan", VISUAL: "Gambar", AUDIO: "Suara" };
 
@@ -56,8 +56,9 @@ export function CultureScreen({ navigation }: TabScreenProps<"Culture">) {
       {!catalog.loading &&
         partnerItems.map((item) => (
           <Card key={`${item.materialId}-${item.version}`} label={item.title} onPress={() => navigation.navigate("MaterialDetail", { material: item })}>
-            {item.format === "VISUAL" && <Image source={materialImage(item.mediaUrl)} style={{ width: "100%", height: 150, borderRadius: 10, backgroundColor: colors.nila100 }} accessibilityIgnoresInvertColors />}
+            {item.format === "VISUAL" && <PartnerImage uri={item.mediaUrl} style={{ width: "100%", height: 150, borderRadius: 10 }} />}
             <Text style={[styles.body, { fontWeight: "700" }]}>{item.title}</Text>
+            {item.format === "TEXT" && <Text style={[styles.body, styles.muted]} numberOfLines={3}>{materialText(item.mediaUrl)}</Text>}
             <Text style={[styles.body, styles.muted]}>Sumber: {partnerOf(item.materialId)}. {FORMAT_LABELS[item.format]}, tahap {item.level}.</Text>
           </Card>
         ))}

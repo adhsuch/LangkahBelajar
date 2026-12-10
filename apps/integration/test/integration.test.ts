@@ -159,6 +159,7 @@ describe("partner ACL integrations", () => {
         title: "Lokakarya Tari Bali",
         description: "Mengenal gerak dasar tari Bali.",
         meetingPoint: "Balai komunitas",
+        startAt: "2026-12-14T02:00:00.000Z",
         status: "PUBLISHED",
         destination: { name: "Ubud", province: "Bali", coverImageUrl: "https://upload.wikimedia.org/wikipedia/commons/ubud.jpg" },
       },
@@ -219,7 +220,12 @@ describe("partner ACL integrations", () => {
     expect(count.body.data.some((item: { activityId: string }) => item.activityId === "senandika-count-tenganan-bali-l1")).toBe(true);
 
     const eng = await get(app, "/v1/activities?skill_code=ENGAGEMENT&level=1").expect(200);
-    expect(eng.body.data.some((item: { activityId: string }) => item.activityId === "nusajejak-evt-demo-tari-l1")).toBe(true);
+    const event = eng.body.data.find((item: { activityId: string }) => item.activityId === "nusajejak-evt-demo-tari-l1");
+    expect(event.steps.map((step: { instruction: string }) => step.instruction)).toEqual([
+      "Dengarkan pendamping membacakan info kegiatan Lokakarya Tari Bali.",
+      "Kegiatannya di Ubud, 14 Desember 2026. Mengenal gerak dasar tari Bali.",
+      "Ceritakan satu hal yang kamu suka dari kegiatan ini.",
+    ]);
   });
 
   it("reads NusaJejak's partner catalog with its key when one is configured", async () => {

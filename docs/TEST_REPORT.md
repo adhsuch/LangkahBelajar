@@ -329,3 +329,12 @@ Production verification: deployed manifest reports 73/73. All 73 public MP3 URLs
   - Downloaded locally as `Aplikasi_Release.apk` (`78,736,487` bytes, gitignored; `sha256: f7ce6ba9f8d7908bfd8e5fb0449986493f50e5e9d2c5bf93bdcf1ed020ab0790`).
   - Public STB tunnel probe: `GET https://nex.stei.site/api/health` returned `200 OK` on 5/5 requests (~133–177 ms).
   - Pending: physical Android device verification (Kenal Budaya NusaJejak images, Materi image detail, and Berhitung Senandika Sunyi cards) and syncing the updated `docs/Laporan_Testing.pdf` (`97,438` bytes) to the STB.
+
+- **Partner content on mobile: voice, cards, and event steps — 2026-12-10:**
+  - Voice: partner texts (NusaJejak, Senandika Sunyi) have no pre-generated clip. They now fall back to the device's Indonesian voice via `expo-speech` (`~58.0.4`). `pickIndonesianVoice()` in `apps/mobile/src/voice.ts` prefers an on-device voice over a network voice, accepts the legacy Android `in` code, and returns null instead of falling back to another language. In that case the material screen tells the caregiver to read aloud.
+  - Cards: Kenal Budaya text cards show a 3-line preview of their text. Partner pictures use a `PartnerImage` component that shows "Gambar belum bisa dimuat." instead of an empty box when loading fails.
+  - Event steps: the NusaJejak event activity is now three steps: listen to the event info, the place, date, and description, then tell one thing the child likes. Its version is bumped to `2` because the core stores activities by id and version.
+  - `npm run typecheck`: PASS. `npm run lint`: PASS. `npm run build`: PASS.
+  - `npm test`: PASS. API 52/52, integration 18/18, mobile Jest 23/23.
+  - `npm run test:e2e`: PASS (26/26).
+  - Not verified on a device yet: the STB was down (Cloudflare 1033) and the tablet was not connected. The voice and card changes need a new EAS APK build because `expo-speech` is a native module. The event step change ships with the Vercel deploy.
