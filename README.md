@@ -7,6 +7,19 @@ Built for II3140 (PAWM) and II3160 (TST) by Ibrahim Ferizarizqi Permana (1822412
 > LangkahBelajar is a learning-support design that still needs evaluation with educators. It is not a diagnostic tool and does not replace therapy. Use synthetic data only.
 
 
+## Dokumen untuk penilai
+
+| Dokumen | Isi | Tautan |
+|---|---|---|
+| **README.pdf** (dokumen utama Tugas 2) | Konteks bisnis, arsitektur, cara akses, daftar endpoint, contoh request, integrasi, screenshot | [README.pdf](README.pdf) · [versi online](https://nex.stei.site/api/README.pdf) |
+| **Laporan_Testing.pdf** | Hasil pengujian otomatis dan tabel uji fungsional | [docs/Laporan_Testing.pdf](docs/Laporan_Testing.pdf) · [versi online](https://nex.stei.site/api/testing.pdf) |
+| **APK Android** | Aplikasi React Native (Expo) versi rilis | [GitHub Releases](https://github.com/adhsuch/LangkahBelajar/releases/latest) |
+| **README integrasi** (Tugas 3) | Layanan integrasi di Vercel dan kesepakatan dengan kelompok mitra | [apps/integration/README.txt](apps/integration/README.txt) |
+| **Dokumentasi API** | Swagger UI, kontrak OpenAPI, koleksi Postman | [Swagger](https://nex.stei.site/api/docs) · [OpenAPI](https://nex.stei.site/api/openapi.json) · [Postman](https://nex.stei.site/api/postman.json) |
+| **Aplikasi web** | Versi web yang bisa langsung dicoba | [nex.stei.site/api/app](https://nex.stei.site/api/app/) |
+
+Folder `docs/` lainnya berisi dokumen teknis pengembangan dan berkas yang dipakai server (Swagger, QR, screenshot).
+
 ## Langsung gunakan aplikasi
 
 **Kelompok NEX — K02**<br>
@@ -58,7 +71,7 @@ Status setiap deliverable tugas dan pekerjaan yang masih tersisa tercantum pada 
 - Indonesian course document with screenshots: [README.pdf](README.pdf), also available at https://nex.stei.site/api/README.pdf
 - Indonesian testing report: [docs/Laporan_Testing.pdf](docs/Laporan_Testing.pdf), also available at https://nex.stei.site/api/testing.pdf
 
-The contract describes all 38 API operations, including request schemas, response schemas, path/query/header parameters, errors, and authentication (browser cookie + mobile `X-Client: mobile` Bearer token). Partners request an individual `skills:read` key privately from NEX. Synthetic demo accounts use self-registration; no real key or shared password is published.
+The contract describes all 42 API operations, including request schemas, response schemas, path/query/header parameters, errors, and authentication (browser cookie + mobile `X-Client: mobile` Bearer token). Partners request an individual `skills:read` key privately from NEX. Synthetic demo accounts use self-registration; no real key or shared password is published.
 
 The class Registry was verified on 2026-12-07: k02-NEX points to `/api/docs` in Anggota & Jadwal and Mapping (SET H with k02-NusaJejak and k02-Senandika Sunyi). Live cross-group integration with both SET H partners and Wikipedia Indonesia via Vercel was verified on 2026-12-10 (`GET /api/integrations/status` reports `nusajejak`, `senandika-sunyi`, and `wikipedia-id` OK).
 
