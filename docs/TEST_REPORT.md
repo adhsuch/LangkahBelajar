@@ -280,3 +280,8 @@ Production verification: deployed manifest reports 73/73. All 73 public MP3 URLs
     - `GET /api/auth/me` with `Authorization: Bearer <token>`: `200 OK`.
     - `GET /api/materials?skill=READING&level=1` with `Authorization: Bearer <token>`: `200 OK`, `source: "live"`, `14` materials (base + NusaJejak + Wikipedia ID + Senandika Sunyi).
   - Regenerated `README.pdf`, `docs/README_ID.md`, and `docs/Laporan_Testing.pdf` and synced both PDFs to STB.
+
+- **Android Release APK (EAS Build) — 2026-12-10:**
+  - `npm test -w @langkahbelajar/mobile` (Jest): 3/3 suites, 20/20 tests PASS.
+  - Linked Expo project `@ibrahimstei/langkahbelajar-nex` (`264053f5-ada7-4c91-917c-6b5ac5f6ca9c`) and built Android APK via `eas build --platform android --profile release-apk` (build ID `773385c2-fcba-458d-a70f-292244584fea`).
+  - Downloaded `Aplikasi_Release.apk` (`78,736,295` bytes) targeting `https://nex.stei.site/api`.

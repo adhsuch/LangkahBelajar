@@ -16,3 +16,5 @@ session.cookies
 # Local Expo state and generated Metro caches
 **/.expo/
 .expo/
+
+*.apk
