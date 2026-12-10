@@ -294,3 +294,12 @@ Production verification: deployed manifest reports 73/73. All 73 public MP3 URLs
   - `npm test`: PASS. API 52/52, integration 18/18, mobile Jest 20/20.
   - `npm run test:e2e`: PASS (26/26).
   - The first `npm test` and `npm run test:e2e` attempts failed only because the project-local PostgreSQL on port 55432 was stopped; `npm run db:start` fixed it.
+
+- **Partner agreement, evidence, and testing PDF — 2026-12-10:**
+  - `apps/integration/README.txt` now has section 6, the written partner agreement (deck slide 14, point 3): endpoints, data format, call limits, contacts, and failure policy for NusaJejak and Senandika Sunyi.
+  - Section 7 records live call evidence (slide 14, point 5) from Vercel runtime logs. NusaJejak `/partner/destinations` returns OK with the NEX key. A brief Senandika 502 was absorbed while the same requests still returned HTTP 200.
+  - `scripts/build-testing-pdf.py` now also runs on Windows (Times New Roman fallback). It adds a 15-row functional test table and updates the counts. `docs/Laporan_Testing.pdf` was regenerated (2 pages).
+  - `npm run typecheck`: PASS. `npm run lint`: PASS. `npm run build`: PASS.
+  - `npm test`: PASS. API 52/52, integration 18/18, mobile Jest 20/20.
+  - `npm run test:e2e`: PASS (26/26).
+  - Not done here: the STB copy at `https://nex.stei.site/api/testing.pdf` still serves the previous PDF until it is synced to the STB.

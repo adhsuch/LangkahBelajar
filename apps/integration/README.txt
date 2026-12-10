@@ -62,3 +62,64 @@ On STB (/mnt/langkah-storage/LangkahBelajar/.env):
   INTEGRATION_URL=https://<your-vercel-domain>
 Then run STB with only the core containers (db, api, gateway, tunnel):
   docker compose -f docker-compose.yml -f docker-compose.course.yml --profile public up -d
+
+6. WRITTEN PARTNER AGREEMENT (deck slide 14, point 3)
+Recorded 2026-12-10. Partner groups are listed in the course registry (SET H).
+Each partner should record the matching NEX entry in its own README.
+
+  Partner        : k02-NusaJejak (Tourism & Culture Exchange)
+  Docs           : https://nusajejak.stei.site/api/docs (OpenAPI, ApiKeyAuth scheme)
+  Endpoints used : GET /api/partner/destinations (header X-API-Key, per-group key for NEX)
+                   GET /api/events (public)
+  Data format    : JSON { "items": Destination[] } and { "items": Event[] };
+                   NEX reads destination id, name, province, regency, category, summary,
+                   overview, narrative, etiquette, coverImageUrl, and event id, title,
+                   description, meetingPoint, startAt, status, destination. Unknown fields are ignored;
+                   invalid items are dropped by the ACL (logged as acl_rejected).
+  Call limit     : NusaJejak publishes no limit for catalog reads (its 429 applies to auth).
+                   NEX side: only on a core request, timeout 2500 ms, at most 1 retry,
+                   429 is never retried and Retry-After is honored.
+  Contact        : NusaJejak group through the SET H course channel;
+                   NEX: Ibrahim (18224120), Adham (18224030).
+
+  Partner        : k02-Senandika Sunyi (Tourism & Culture Exchange)
+  Docs           : https://senandika-sunyi.stei.site/api/docs
+  Endpoints used : GET /api/partner/destinations (header X-API-Key, per-group key for NEX)
+  Data format    : JSON list (or { "items": [...] }) of curated Bali destinations; NEX reads
+                   slug/id, title/name, category, review/summary, cost, etiquette and
+                   coverImageUrl/imageUrl. Used for READING and COUNTING only.
+                   Invalid items are dropped by the ACL.
+  Call limit     : No published limit. NEX side: only on a core request, timeout 2500 ms,
+                   no retry, 429 honored.
+  Contact        : Senandika Sunyi group through the SET H course channel;
+                   NEX: Ibrahim (18224120), Adham (18224030).
+
+  Data shared    : None from NEX. Outbound calls carry no child data, only catalog reads.
+  Failure policy : A failed partner returns its last good result for up to 60 minutes
+                   (CACHE_TTL_MINUTES), otherwise it is skipped. LangkahBelajar keeps serving
+                   its own materials and records the error in GET /v1/status.
+  Keys           : Stored only as Vercel Secrets (NUSAJEJAK_API_KEY, SENANDIKA_API_KEY),
+                   never in this repository.
+
+7. EVIDENCE OF LIVE CALLS (deck slide 14, point 5)
+Source: Vercel runtime logs of project langkahbelajar-integration, production, 2026-12-10 (UTC).
+Each line is one outbound call written by ProviderClient (event "provider_call").
+
+  04:01:06Z GET /v1/materials  nusajejak       OK            918 ms  (deploy with partner key)
+  04:01:06Z GET /v1/materials  wikipedia-id    OK             30 ms  (READING card enrichment)
+  04:01:06Z GET /v1/materials  senandika-sunyi OK            906 ms
+  04:03:59Z GET /v1/materials  nusajejak       OK            852 ms
+  04:03:59Z GET /v1/materials  senandika-sunyi UPSTREAM_ERROR 502    (partner briefly offline)
+  04:04:09Z GET /v1/materials  senandika-sunyi OK            369 ms  (partner recovered)
+
+The 04:03-04:04 Senandika 502s show the failure policy at work: the same requests still
+returned NusaJejak and LangkahBelajar materials with HTTP 200. NusaJejak calls after the
+switch to /partner/destinations succeed, so the NEX key is accepted (a wrong or missing key
+returns 401 INVALID_API_KEY).
+
+Reproduce:
+  curl https://langkahbelajar-integration.vercel.app/health
+  curl -H "x-api-key: <INTEGRATION_API_KEY>" \
+       "https://langkahbelajar-integration.vercel.app/v1/materials?skill_code=READING&level=1"
+  curl -H "x-api-key: <INTEGRATION_API_KEY>" https://langkahbelajar-integration.vercel.app/v1/status
+In the app: open Kenal Budaya; cards marked NusaJejak and Senandika Sunyi come from these calls.
