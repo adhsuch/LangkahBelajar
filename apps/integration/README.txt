@@ -66,6 +66,7 @@ Then run STB with only the core containers (db, api, gateway, tunnel):
 6. WRITTEN PARTNER AGREEMENT (deck slide 14, point 3)
 Recorded 2026-12-10. Partner groups are listed in the course registry (SET H).
 Each partner should record the matching NEX entry in its own README.
+Call limits were proposed by NEX on 2026-12-10; each partner confirms them in its README.
 
   Partner        : k02-NusaJejak (Tourism & Culture Exchange)
   Docs           : https://nusajejak.stei.site/api/docs (OpenAPI, ApiKeyAuth scheme)
@@ -76,9 +77,9 @@ Each partner should record the matching NEX entry in its own README.
                    overview, narrative, etiquette, coverImageUrl, and event id, title,
                    description, meetingPoint, startAt, status, destination. Unknown fields are ignored;
                    invalid items are dropped by the ACL (logged as acl_rejected).
-  Call limit     : NusaJejak publishes no limit for catalog reads (its 429 applies to auth).
-                   NEX side: only on a core request, timeout 2500 ms, at most 1 retry,
-                   429 is never retried and Retry-After is honored.
+  Call limit     : Ceiling of 30 requests per minute from NEX (NusaJejak's own 429 applies
+                   to auth). NEX calls only when a caregiver opens materials or activities,
+                   timeout 2500 ms, at most 1 retry, 429 never retried, Retry-After honored.
   Contact        : NusaJejak group through the SET H course channel;
                    NEX: Ibrahim (18224120), Adham (18224030).
 
@@ -89,11 +90,20 @@ Each partner should record the matching NEX entry in its own README.
                    slug/id, title/name, category, review/summary, cost, etiquette and
                    coverImageUrl/imageUrl. Used for READING and COUNTING only.
                    Invalid items are dropped by the ACL.
-  Call limit     : No published limit. NEX side: only on a core request, timeout 2500 ms,
-                   no retry, 429 honored.
+  Call limit     : Ceiling of 30 requests per minute from NEX. NEX calls only when a
+                   caregiver opens materials, timeout 2500 ms, no retry, 429 and Retry-After honored.
   Contact        : Senandika Sunyi group through the SET H course channel;
                    NEX: Ibrahim (18224120), Adham (18224030).
 
+  NEX as provider: Both partners may call NEX with a per-group key (scope skills:read).
+                   Endpoint      : GET https://nex.stei.site/api/partner/skills (header X-API-Key)
+                   Data format   : JSON { "skills": [{ "code": "READING", "maxLevel": 3 }, ...] },
+                                   six skill codes only, no child data.
+                   Call limit    : 60 requests per minute per key; beyond that 429 RATE_LIMITED
+                                   with Retry-After. Partners cache the response for at least 1 hour.
+                   Keys          : Issued privately per group; revoked if leaked or after the course.
+                   Used by       : k02-Senandika Sunyi (family learning trail, integration/README.txt
+                                   in its repository). NusaJejak has been issued its own key.
   Data shared    : None from NEX. Outbound calls carry no child data, only catalog reads.
   Failure policy : A failed partner returns its last good result for up to 60 minutes
                    (CACHE_TTL_MINUTES), otherwise it is skipped. LangkahBelajar keeps serving

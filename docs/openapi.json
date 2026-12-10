@@ -3,7 +3,7 @@
   "info": {
     "title": "LangkahBelajar API",
     "version": "1.0.0",
-    "description": "NEX \u2014 LangkahBelajar, II3160 TST \u00d7 II3140 PAWM. All paths below are relative to /api.\n\nCaregivers: register or log in, then the browser stores the HttpOnly lb_session cookie. Use the same HTTPS origin for subsequent requests. Do not paste session cookies into Authorize. If browser cookie restrictions prevent a private Try it out request, use the downloadable Postman collection or the curl cookie-jar examples in README.pdf.\n\nPartner groups: request a separate skills:read key from NEX and enter it under PartnerKey in Authorize. It only reads /partner/skills and never exposes child records. Demo accounts can be self-registered with synthetic data. Request bodies are limited to 32 KiB. Child and session IDs require caregiver access; inaccessible records return 404."
+    "description": "NEX \u2014 LangkahBelajar, II3160 TST \u00d7 II3140 PAWM. All paths below are relative to /api.\n\nCaregivers: register or log in, then the browser stores the HttpOnly lb_session cookie. Use the same HTTPS origin for subsequent requests. Do not paste session cookies into Authorize. If browser cookie restrictions prevent a private Try it out request, use the downloadable Postman collection or the curl cookie-jar examples in README.pdf.\n\nPartner groups: request a separate skills:read key from NEX and enter it under PartnerKey in Authorize. It only reads /partner/skills, at most 60 requests per minute per key (then 429 with Retry-After), and never exposes child records. Demo accounts can be self-registered with synthetic data. Request bodies are limited to 32 KiB. Child and session IDs require caregiver access; inaccessible records return 404."
   },
   "servers": [
     {
@@ -170,6 +170,22 @@
                   "error": {
                     "code": "INTERNAL_ERROR",
                     "message": "Unexpected service or database error"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 60 requests in one minute for this API key; retry after the Retry-After header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "More than 60 requests in one minute for this API key; retry after the Retry-After header"
                   }
                 }
               }

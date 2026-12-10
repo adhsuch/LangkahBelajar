@@ -210,10 +210,10 @@ Internet STB kini memakai hotspot Wi-Fi. Uji 9-10 Desember tanpa Ethernet berhas
 Layanan integrasi berjalan di luar STB pada https://langkahbelajar-integration.vercel.app (dokumentasi: apps/integration/README.txt). Tidak ada data atau identitas anak yang dikirim ke sistem mitra; seluruh transformasi melewati Anti-Corruption Layer (ACL) dengan timeout 2,5 detik, cache memori + PostgreSQL, dan fallback aman saat mitra mati.
 
 Mitra / Sumber | Endpoint & Autentikasi | Pemetaan Fitur & Batas
-k02-NusaJejak (Reyna & Geodipa) | GET https://nusajejak.stei.site/api/destinations dan /events (publik read-only) | Materi READING visual/teks, latihan urutan etika INSTRUCTIONS, kuis READING, menyalin kata WRITING, kegiatan ENGAGEMENT/ROUTINE. Timeout 2,5 dtk, 1 retry.
-k02-Senandika Sunyi (Syauqi & Rafi) | GET https://senandika-sunyi.stei.site/api/destinations (atau /partner/destinations dengan X-API-Key) | Latihan berhitung kontekstual Bali (COUNTING) dan materi/kuis READING budaya Bali. Timeout 2,5 dtk, degradasi aman jika offline.
+k02-NusaJejak (Reyna & Geodipa) | GET https://nusajejak.stei.site/api/partner/destinations (X-API-Key) dan /events (publik) | Materi READING visual/teks, latihan urutan etika INSTRUCTIONS, kuis READING, menyalin kata WRITING, kegiatan ENGAGEMENT/ROUTINE. Batas 30 request/menit dari NEX, timeout 2,5 dtk, 1 retry.
+k02-Senandika Sunyi (Syauqi & Rafi) | GET https://senandika-sunyi.stei.site/api/destinations (atau /partner/destinations dengan X-API-Key) | Latihan berhitung kontekstual Bali (COUNTING) dan materi/kuis READING budaya Bali. Batas 30 request/menit dari NEX, timeout 2,5 dtk, degradasi aman jika offline.
 Wikipedia Indonesia (Public API) | GET https://id.wikipedia.org/api/rest_v1/page/summary/{judul} (User-Agent khusus) | Memperkaya ringkasan teks bacaan destinasi NusaJejak dengan cache memori.
-Outbound NEX -> Mitra | GET https://nex.stei.site/api/partner/skills (X-API-Key per kelompok, scope skills:read) | Key unik aktif untuk k02-NusaJejak dan k02-Senandika Sunyi. Hanya mengembalikan 6 kode kemampuan dan maxLevel tanpa data anak.
+Mitra memakai API NEX | GET https://nex.stei.site/api/partner/skills (X-API-Key per kelompok, scope skills:read) | Key unik aktif untuk k02-NusaJejak dan k02-Senandika Sunyi. Hanya mengembalikan 6 kode kemampuan dan maxLevel tanpa data anak. Batas 60 request/menit per key (lalu 429 dengan Retry-After); mitra menyimpan cache minimal 1 jam.
 
 Pemeriksaan | Hasil yang benar-benar dijalankan
 OpenAPI 3.1 | Validasi struktur lulus; 42 operasi dan 60 skema. Semua contoh request cocok dengan skema.

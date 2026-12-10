@@ -249,6 +249,15 @@ describe("cross-group API keys", () => {
     expect(Object.keys(res.body)).toEqual(["skills"]);
     await request(app).get("/api/children").set("x-api-key", key).expect(401);
   });
+
+  it("limits each partner key to 60 requests per minute", async () => {
+    const key = "lb_test_busy_partner";
+    await prisma.apiClient.create({ data: { name: "busy", keyHash: hashToken(key), scopes: ["skills:read"] } });
+    for (let i = 0; i < 60; i++) await request(app).get("/api/partner/skills").set("x-api-key", key).expect(200);
+    const limited = await request(app).get("/api/partner/skills").set("x-api-key", key).expect(429);
+    expect(limited.body.error.code).toBe("RATE_LIMITED");
+    expect(limited.headers["retry-after"]).toBeDefined();
+  });
 });
 
 describe("sessions and results", () => {

@@ -348,3 +348,10 @@ Production verification: deployed manifest reports 73/73. All 73 public MP3 URLs
   - `npm run test:e2e`: first run 27/28. axe flagged `scrollable-region-focusable` on the report table at phone width; the table region is now focusable and labelled. Rerun: PASS (28/28), including new dashboard and report journeys and report checks for accessibility and screen fit.
   - Print: the first PDF cut off the last table column; print CSS now lets the table fit A4. Example output: `docs/screenshots/school-report-example.pdf`. Screenshots: `docs/screenshots/school-*.png` (synthetic data).
   - Not verified: the Android screens on a device (no device connected, STB down with Cloudflare 1033); they need a new APK build. The print CSS change came after the 28/28 run and affects print media only.
+
+- **Partner call limit on `GET /partner/skills` — 2026-12-10:**
+  - API: each partner key may make 60 requests per minute (`PARTNER_RATE_LIMIT_PER_MINUTE`, counted per key after it is validated); beyond that the API returns `429 RATE_LIMITED` with `Retry-After`. OpenAPI (429 response), Swagger HTML, `API_SPEC.md`, README, `README.pdf`, and `apps/integration/README.txt` section 6 record the limits: 60 per minute per key into NEX, a ceiling of 30 per minute from NEX to each partner. The limits are proposed by NEX and await confirmation in the partners' READMEs.
+  - `npm run typecheck`: PASS. `npm run lint`: PASS. `npm run build`: PASS.
+  - `npm test`: PASS. Audio 73/73, API 56/56 (1 new: the 61st request in a minute gets 429 with `Retry-After`), integration 18/18, mobile Jest 23/23. The API test process crashed natively on Windows (exit `0xC0000409`) in the first full run and once in the second; the built-in rerun then passed. Not a test failure.
+  - `npm run test:e2e`: PASS (28/28).
+  - Not yet deployed to the STB.

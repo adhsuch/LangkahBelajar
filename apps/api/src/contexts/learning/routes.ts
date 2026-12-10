@@ -1,9 +1,12 @@
 import { SKILLS, SKILL_CODES, masteryReviewSchema, resultSubmitSchema, sessionCreateSchema, skillCodeSchema } from "@langkahbelajar/shared";
 import { Router, type Request } from "express";
+import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
+import { config } from "../../lib/config";
 import { AppError, notFound, parseId } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
 import { assertChildAccess, authorizedChildId, currentUser, requireApiScope, requireAuth } from "../identity/access";
+import { hashToken } from "../identity/passwords";
 import { advanceStep, createSession, getProgress, getSessionOrThrow, getSkillHistory, listResumableSession, reviewMastery, sessionView, submitResult, transitionSession } from "./service";
 
 export const learningRouter = Router();
@@ -12,8 +15,18 @@ const skillList = () => SKILL_CODES.map((code) => ({ code, maxLevel: SKILLS[code
 
 learningRouter.get("/skills", requireAuth, (_req, res) => void res.json({ skills: skillList() }));
 
+// Agreed with partner groups: a fixed budget per API key, counted after the key is validated.
+const partnerLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: config.PARTNER_RATE_LIMIT_PER_MINUTE,
+  keyGenerator: (req) => hashToken(req.get("x-api-key") ?? ""),
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: { code: "RATE_LIMITED", message: "Partner rate limit reached, retry after the Retry-After delay" } },
+});
+
 // Cross-group surface: catalog metadata only, never child data or progress.
-learningRouter.get("/partner/skills", requireApiScope("skills:read"), (_req, res) => void res.json({ skills: skillList() }));
+learningRouter.get("/partner/skills", requireApiScope("skills:read"), partnerLimiter, (_req, res) => void res.json({ skills: skillList() }));
 
 function skillParam(req: Request) {
   const parsed = skillCodeSchema.safeParse(req.params.skillCode);

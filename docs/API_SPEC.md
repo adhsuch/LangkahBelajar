@@ -83,12 +83,12 @@ Answer types are `choice`, `order`, `completed`, and `caregiver_confirmed`. The 
 | GET | `/materials/stored` | Added: valid stored materials |
 | GET | `/activities?skill=&level=` | Without answer rules |
 | GET | `/integrations/status` | Reachability, stored counts, recent calls |
-| GET | `/partner/skills` | Cross-group, needs `X-API-Key` with `skills:read` |
+| GET | `/partner/skills` | Cross-group, needs `X-API-Key` with `skills:read`; 60 requests per minute per key |
 | GET | `/health` | Database check |
 
 ## Proposed provider contract
 
-This is still a proposal. Partner identity, endpoints, authentication, rate limits, and content permissions must be agreed in both groups' READMEs.
+The agreements with k02-NusaJejak and k02-Senandika Sunyi (endpoints, data format, call limits, contacts) are recorded in `apps/integration/README.txt`, section 6. The contract below is the generic shape the integration ACL accepts from a material provider.
 
 ```http
 GET {MATERIAL_PROVIDER_URL}/materials?skill_code=READING&level=1&format=VISUAL
@@ -124,7 +124,7 @@ GET {ACTIVITY_PROVIDER_URL}/activities?skill_code=COUNTING&level=1
 
 Contact NEX (Ibrahim Ferizarizqi Permana, 18224120; Adham Sachadeva Purwadi, 18224030) through the class communication channel. Include the group name and the requested `skills:read` scope. We issue a separate key for each group; do not share it in a public document or API Registry cell.
 
-An operator runs `npm run api-key:create -w @langkahbelajar/api -- <group-name> skills:read` in the backend environment. The command prints the key once; send it privately to the requesting group. Only a SHA-256 hash is stored in `api_clients`. To revoke that group's key, set `active=false` for its client record. Reissue a new key if it leaks. A missing/invalid key returns 401; a key lacking `skills:read` returns 403.
+An operator runs `npm run api-key:create -w @langkahbelajar/api -- <group-name> skills:read` in the backend environment. The command prints the key once; send it privately to the requesting group. Only a SHA-256 hash is stored in `api_clients`. To revoke that group's key, set `active=false` for its client record. Reissue a new key if it leaks. A missing/invalid key returns 401; a key lacking `skills:read` returns 403. Each key may make 60 requests per minute; beyond that the API returns 429 `RATE_LIMITED` with a `Retry-After` header. The data changes rarely, so partners should cache it for at least one hour.
 
 The partner endpoint is `GET /api/partner/skills`. It returns metadata for the six supported learning skills. A partner key cannot read children, sessions, progress, or caregiver notes. No partner-specific real key or password belongs in the checked-in Postman collection.
 

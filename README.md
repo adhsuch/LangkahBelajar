@@ -195,7 +195,7 @@ The API reference is available at `/api/docs`; the OpenAPI document is at `/api/
 
 ## API access and endpoints
 
-The health endpoint is public. Use a synthetic caregiver account for application routes. Registration or login issues the `lb_session` cookie. To access another caregiver's child profile, the profile owner must grant access. For partner integrations, request a `skills:read` key from the LangkahBelajar team and send it as `X-API-Key`. The partner key reads skill metadata.
+The health endpoint is public. Use a synthetic caregiver account for application routes. Registration or login issues the `lb_session` cookie. To access another caregiver's child profile, the profile owner must grant access. For partner integrations, request a `skills:read` key from the LangkahBelajar team and send it as `X-API-Key`. The partner key reads skill metadata, at most 60 requests per minute per key (then 429 with `Retry-After`); cache the response for at least one hour.
 
 | Endpoint group | Routes under `/api` |
 |---|---|

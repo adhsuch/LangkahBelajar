@@ -8,6 +8,7 @@ export const config = z
     COOKIE_SECURE: z.stringbool().default(false),
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
+    PARTNER_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(60),
     SESSION_TTL_HOURS: z.coerce.number().positive().default(168),
     INTEGRATION_URL: z.url(),
     INTEGRATION_API_KEY: z.string().min(1),
