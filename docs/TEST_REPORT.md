@@ -272,3 +272,11 @@ Production verification: deployed manifest reports 73/73. All 73 public MP3 URLs
   - `npm run test:e2e`: PASS (26/26).
   - `npx expo export --platform android`: PASS, Hermes bundle produced.
   - Not run: the app on a physical device or emulator, the EAS release build, and the mobile app against the live STB. The live STB needs the API change deployed before mobile login works there.
+
+- **STB Core API Bearer auth deploy & PDF refresh — 2026-12-10:**
+  - Deployed commit `5dcb7a5` (`apps/api` Bearer token support for `X-Client: mobile`) to `langkahbelajar-api-1` on STB.
+  - Verified live on `https://nex.stei.site/api`:
+    - `POST /api/auth/register` with `X-Client: mobile`: `201 Created`, returns `token` in body.
+    - `GET /api/auth/me` with `Authorization: Bearer <token>`: `200 OK`.
+    - `GET /api/materials?skill=READING&level=1` with `Authorization: Bearer <token>`: `200 OK`, `source: "live"`, `14` materials (base + NusaJejak + Wikipedia ID + Senandika Sunyi).
+  - Regenerated `README.pdf`, `docs/README_ID.md`, and `docs/Laporan_Testing.pdf` and synced both PDFs to STB.

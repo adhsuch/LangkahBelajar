@@ -23,7 +23,7 @@ Buka **[LangkahBelajar](https://nex.stei.site/api/app/)** dari ponsel atau pinda
 4. Buka **Progres** untuk meninjau perkembangan, **Materi** untuk katalog latihan, dan **Profil** untuk pengaturan. Materi yang disimpan dapat dibuka offline; login dan penyimpanan hasil perlu internet.
 5. Di browser ponsel, gunakan **Tambahkan ke layar utama/Install app** jika ingin pintasan seperti aplikasi.
 
-Katalog saat ini memakai provider demo sintetis di STB. Ini belum membuktikan integrasi nyata dengan NusaJejak dan Senandika Sunyi. STB dan hotspot Wi-Fi yang dipakainya harus tetap menyala. Ethernet laptop bersifat opsional untuk pengelolaan.
+Katalog materi dan aktivitas kini terhubung live ke layanan integrasi di luar STB (`https://langkahbelajar-integration.vercel.app`) yang mengonsumsi API nyata **k02-NusaJejak** (`https://nusajejak.stei.site/api`), **k02-Senandika Sunyi** (`https://senandika-sunyi.stei.site/api`), dan **Wikipedia Indonesia** melalui ACL, cache, dan fallback aman. STB hanya menjalankan 4 kontainer inti (`db`, `api`, `gateway`, `tunnel`); STB dan hotspot Wi-Fi harus tetap menyala.
 
 ### Jalankan melalui Expo Go
 
@@ -31,7 +31,7 @@ Pasang Expo Go yang mendukung **SDK 58**. Di Android gunakan **Scan QR code** di
 
 [![QR sesi pengembangan Expo Go](docs/qr/langkahbelajar-expo-go.png)](https://nex.stei.site/api/expo-go)
 
-[Buka halaman peluncur Expo Go](https://nex.stei.site/api/expo-go) jika membaca dari ponsel. QR Expo memerlukan Metro di laptop tetap berjalan dan tunnel aktif. Bila sesi sudah berakhir, gunakan QR aplikasi web di atas. Ini adalah aplikasi Expo dengan WebView yang membuka frontend STB; APK rilis belum dibuat dan pemindaian pada ponsel fisik belum diverifikasi.
+[Buka halaman peluncur Expo Go](https://nex.stei.site/api/expo-go) jika membaca dari ponsel. `apps/mobile` adalah aplikasi **React Native (Expo SDK 58) native** dengan auth stack, 4 tab (*Anak, Kenal Budaya, Progres, Akun*), validasi form Zod, `ApiService.js` (Bearer token + `expo-secure-store`), dan 20 unit test Jest. Build `Aplikasi_Release.apk` disiapkan di `apps/mobile/eas.json` (profil `release-apk`).
 
 Untuk operator yang memulai ulang sesi Expo:
 
@@ -52,11 +52,13 @@ Status setiap deliverable tugas dan pekerjaan yang masih tersisa tercantum pada 
 - OpenAPI contract: https://nex.stei.site/api/openapi.json
 - Postman collection: https://nex.stei.site/api/postman.json
 - Access guide: https://nex.stei.site/api/guide
+- External integration service (Tugas 3, Vercel): https://langkahbelajar-integration.vercel.app (see [apps/integration/README.txt](apps/integration/README.txt))
 - Indonesian course document with screenshots: [README.pdf](README.pdf), also available at https://nex.stei.site/api/README.pdf
+- Indonesian testing report: [docs/Laporan_Testing.pdf](docs/Laporan_Testing.pdf), also available at https://nex.stei.site/api/testing.pdf
 
-The contract describes all 38 API operations, including request schemas, response schemas, path/query/header parameters, errors, and authentication. Partners request an individual `skills:read` key privately from NEX. Synthetic demo accounts use self-registration; no real key or shared password is published.
+The contract describes all 38 API operations, including request schemas, response schemas, path/query/header parameters, errors, and authentication (browser cookie + mobile `X-Client: mobile` Bearer token). Partners request an individual `skills:read` key privately from NEX. Synthetic demo accounts use self-registration; no real key or shared password is published.
 
-The class Registry was verified on 2026-12-07: k02-NEX points to `/api/docs` in Anggota & Jadwal and Mapping. Its integration set is SET H with k02-NusaJejak and k02-Senandika Sunyi. Real partner integration remains a separate verification task.
+The class Registry was verified on 2026-12-07: k02-NEX points to `/api/docs` in Anggota & Jadwal and Mapping (SET H with k02-NusaJejak and k02-Senandika Sunyi). Live cross-group integration with both SET H partners and Wikipedia Indonesia via Vercel was verified on 2026-12-10 (`GET /api/integrations/status` reports `nusajejak`, `senandika-sunyi`, and `wikipedia-id` OK).
 
 ## Run locally
 

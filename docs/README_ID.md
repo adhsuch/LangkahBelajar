@@ -2,7 +2,7 @@ README - LangkahBelajar
 
 Kelompok NEX (K02)<br/>Ibrahim Ferizarizqi Permana - 18224120<br/>Adham Sachadeva Purwadi - 18224030
 
-Dokumentasi microservice untuk II3160 Teknologi Sistem Terintegrasi dan II3140 Pengembangan Aplikasi Web dan Mobile. Diperbarui 9 Desember 2026.
+Dokumentasi microservice dan integrasi untuk II3160 Teknologi Sistem Terintegrasi dan II3140 Pengembangan Aplikasi Web dan Mobile. Diperbarui 10 Desember 2026.
 
 Mulai memakai LangkahBelajar
 
@@ -18,7 +18,7 @@ Panduan Expo Go SDK 58 (buka di browser): https://nex.stei.site/api/expo-go
 
 3. Gunakan menu Progres, Materi, dan Profil. Login dan penyimpanan hasil memerlukan internet; materi yang sudah disimpan dapat dibuka offline.
 
-Untuk Expo Go: pasang versi yang mendukung SDK 58. Pindai QR panduan memakai Kamera dan buka halaman di browser, lalu tekan Buka LangkahBelajar di Expo Go. Jika halaman dibuka di laptop, Android dapat memindai QR sesi di halaman itu memakai Scan QR code di Expo Go. Jika sesi pengembangan berhenti, gunakan aplikasi web. Aplikasi Expo memakai WebView; APK rilis dan uji ponsel fisik belum dilakukan.
+Aplikasi mobile native Expo SDK 58 (apps/mobile) memiliki auth stack, 4 tab (Anak, Kenal Budaya, Progres, Akun), validasi form Zod, ApiService.js dengan login Bearer token, dan 20 unit test Jest. Build APK rilis (eas.json profil release-apk) dan uji ponsel fisik tinggal diselesaikan dengan akun Expo pemilik.
 
 
 ---
@@ -29,7 +29,8 @@ Untuk Expo Go: pasang versi yang mendukung SDK 58. Pindai QR panduan memakai Kam
 LangkahBelajar membantu pendamping mengatur latihan bertahap untuk anak sekolah dasar. API menyediakan akun pendamping, profil anak, sesi latihan, pencatatan hasil, progres, rutinitas, dan catatan. Gunakan data sintetis untuk demonstrasi dan pengujian.
 
 Keperluan | Tautan
-Base URL API | https://nex.stei.site/api
+Base URL API (STB) | https://nex.stei.site/api
+Layanan Integrasi (Vercel) | https://langkahbelajar-integration.vercel.app
 Swagger UI | https://nex.stei.site/api/docs
 Kontrak OpenAPI | https://nex.stei.site/api/openapi.json
 Koleksi Postman | https://nex.stei.site/api/postman.json
@@ -41,19 +42,19 @@ Dokumen ini | https://nex.stei.site/api/README.pdf
 ```
 Klien HTTPS -> Cloudflare Tunnel -> Nginx host:80
              -> gateway:80 (127.0.0.1:8080 di STB)
-             -> Core API:4000 -> PostgreSQL:5432
+             -> Core API:4000 -> PostgreSQL (127.0.0.1:5432)
+Core API:4000 -> Layanan Integrasi Vercel (ACL + cache + fallback)
+             -> NusaJejak + Senandika Sunyi + Wikipedia ID
 ```
 
-STB menjalankan Armbian aarch64. Database memakai named volume di penyimpanan SanDisk. Tidak ada port database yang dipublikasikan. Frontend PWAM tersedia di /api/app/ pada origin yang sama. Container integrasi dan katalog demo sintetis berjalan di bridge privat STB; tidak ada port tambahan yang dipublikasikan. Katalog demo bukan integrasi nyata dengan kelompok lain.
+STB menjalankan Armbian aarch64 hanya dengan 4 container inti (Core API, PostgreSQL, Gateway Nginx, Cloudflare Tunnel); container integrasi dan provider demo telah dihapus dari STB. Layanan integrasi (Tugas 3) berjalan terpisah di Vercel (https://langkahbelajar-integration.vercel.app). Database memakai named volume di penyimpanan SanDisk dan hanya mengikat 127.0.0.1:5432 (tidak terbuka ke internet).
 
-Container | Batas memori | Batas CPU
+Container (STB) | Batas memori | Batas CPU
 Core API | 256 MiB | 0,5
 PostgreSQL | 256 MiB | 0,5
 Gateway Nginx | 64 MiB | 0,25
 Cloudflare connector | 128 MiB | 0,25
-Integrasi demo | 96 MiB | 0,25
-Provider sintetis | 64 MiB | 0,25
-Total | 864 MiB | 2
+Total STB | 704 MiB | 1,5
 
 Route tunnel kelas mengarah ke http://localhost:80 untuk /api dan https://localhost:1122 untuk aaPanel. Karena kedua alamat itu milik STB, connector memakai jaringan host melalui docker-compose.course.yml. API dan database tetap memakai bridge privat. aaPanel dibuka lewat https://nex.stei.site/aapanel. Jalankan connector NEX hanya di STB. Connector duplikat di Fedora, yang tidak memiliki origin pada port 80, terbukti menyebabkan sebagian respons publik 502; nonaktifkan cloudflared.service laptop dengan autentikasi admin.
 
@@ -155,36 +156,38 @@ Buat .env dari .env.example dan isi POSTGRES_PASSWORD, INTEGRATION_URL, INTEGRAT
 
 ```
 export DOCKER_HOST=unix:///run/langkahbelajar-docker.sock
-docker compose -f docker-compose.yml \
-  -f docker-compose.course.yml -f docker-compose.demo.yml --profile public config --quiet
-docker compose -f docker-compose.yml \
-  -f docker-compose.course.yml -f docker-compose.demo.yml --profile public up -d --no-build
+docker compose -f docker-compose.yml -f docker-compose.course.yml --profile public config --quiet
+docker compose -f docker-compose.yml -f docker-compose.course.yml --profile public up -d --no-build
 curl -i http://127.0.0.1:8080/api/health
 ```
 
 Untuk instalasi baru, build image terlebih dahulu sesuai README.md. Sebelum migrasi atau pembaruan database, buat pg_dump pada penyimpanan privat. Pertahankan named volume; jangan menjalankan down -v atau menghapus volume database. Stack saat ini disiapkan melalui langkahbelajar-stack.service.
 
-Internet STB kini memakai hotspot Wi-Fi. Uji 9 Desember tanpa Ethernet berhasil untuk SSH Tailscale dan web publik NEX. STB dapat diakses melalui Tailscale 100.68.217.8; hotspot dan STB harus tetap menyala. Connector Cloudflare duplikat pada laptop sudah dinonaktifkan.
+Internet STB kini memakai hotspot Wi-Fi. Uji 9-10 Desember tanpa Ethernet berhasil untuk SSH Tailscale, Core API publik, dan pemanggilan ke layanan integrasi Vercel. Connector Cloudflare duplikat pada laptop sudah dinonaktifkan.
 
-7. Hasil pemeriksaan dan batasnya
+7. Integrasi lintas kelompok (Tugas 3) dan hasil pemeriksaan
+
+Layanan integrasi berjalan di luar STB pada https://langkahbelajar-integration.vercel.app (dokumentasi: apps/integration/README.txt). Tidak ada data atau identitas anak yang dikirim ke sistem mitra; seluruh transformasi melewati Anti-Corruption Layer (ACL) dengan timeout 2,5 detik, cache memori + PostgreSQL, dan fallback aman saat mitra mati.
+
+Mitra / Sumber | Endpoint & Autentikasi | Pemetaan Fitur & Batas
+k02-NusaJejak (Reyna & Geodipa) | GET https://nusajejak.stei.site/api/destinations dan /events (publik read-only) | Materi READING visual/teks, latihan urutan etika INSTRUCTIONS, kuis READING, menyalin kata WRITING, kegiatan ENGAGEMENT/ROUTINE. Timeout 2,5 dtk, 1 retry.
+k02-Senandika Sunyi (Syauqi & Rafi) | GET https://senandika-sunyi.stei.site/api/destinations (atau /partner/destinations dengan X-API-Key) | Latihan berhitung kontekstual Bali (COUNTING) dan materi/kuis READING budaya Bali. Timeout 2,5 dtk, degradasi aman jika offline.
+Wikipedia Indonesia (Public API) | GET https://id.wikipedia.org/api/rest_v1/page/summary/{judul} (User-Agent khusus) | Memperkaya ringkasan teks bacaan destinasi NusaJejak dengan cache memori.
+Outbound NEX -> Mitra | GET https://nex.stei.site/api/partner/skills (X-API-Key per kelompok, scope skills:read) | Key unik aktif untuk k02-NusaJejak dan k02-Senandika Sunyi. Hanya mengembalikan 6 kode kemampuan dan maxLevel tanpa data anak.
 
 Pemeriksaan | Hasil yang benar-benar dijalankan
 OpenAPI 3.1 | Validasi struktur lulus; 38 operasi dan 57 skema. Semua contoh request cocok dengan skema.
-Uji API lokal STB | 22 pemeriksaan lulus: akun sintetis, akses privat, profil anak, progres, catatan, login/logout, perubahan password, dan API key.
-Kesesuaian respons | 18 contoh respons nyata cocok dengan skema OpenAPI.
-API key | Key valid berhasil; key salah 401; scope kurang 403; key dicabut 401. Data uji dibersihkan.
-Browser publik | Swagger termuat; Try it out pada GET /health menghasilkan 200 dan status ok.
-Persistensi database | 8 Desember: seluruh stack direstart. Hash daftar ID sesi, jumlah sesi, dan jumlah hasil latihan sama sebelum/sesudah restart.
-Pengujian proyek | Typecheck, lint, 51 tes API, 15 tes integrasi, build produksi, dan 26 E2E browser lulus. Database uji terpisah dari produksi.
-Audio Indonesia | 73/73 MP3 sintetis tersedia. Semua berkas lolos dekode; uji browser memutar MP3 asli tanpa suara perangkat, termasuk offline.
-Expo Go | Dependensi SDK sesuai; manifest Android dan bundle Metro publik HTTP 200. Belum diuji di ponsel fisik.
-Keterbatasan | Akses publik sempat menghasilkan 502; bukan jaminan uptime. Penilaian pelafalan audio oleh pendidik, integrasi nyata dua kelompok, APK rilis, dan video masih perlu diselesaikan.
+Pengujian otomatis | Typecheck, lint, 51 tes API, 17 tes integrasi (termasuk ACL mitra & fallback), 20 tes Jest mobile native, build produksi, dan 26 E2E browser lulus.
+Live STB -> Vercel -> Mitra (10 Des) | GET /materials?skill=READING&level=1 (200 live, 14 materi), COUNTING L1 (5 aktivitas), INSTRUCTIONS L2 (4 aktivitas), /integrations/status: nusajejak OK, senandika-sunyi OK, wikipedia-id OK.
+Mobile Bearer Auth (10 Des) | POST /auth/register (X-Client: mobile) -> 201 token; GET /auth/me & /materials dengan Authorization: Bearer -> 200 live.
+Audio Indonesia | 73/73 MP3 sintetis lolos dekode; uji browser memutar MP3 asli termasuk offline.
+Sisa pekerjaan final | Build Aplikasi_Release.apk via EAS, uji perangkat fisik Android, dan rekaman video YouTube bersama kedua anggota.
 
 8. Registry dan pengumpulan
 
-Registry kelas sudah memuat k02-NEX dengan URL https://nex.stei.site/api/docs (baris 37 pada Anggota &amp; Jadwal dan Mapping, diperiksa 7 Desember 2026). Tracker menempatkan NEX di SET H bersama k02-NusaJejak dan k02-Senandika Sunyi.
+Registry kelas memuat k02-NEX dengan URL https://nex.stei.site/api/docs (baris 37, SET H bersama k02-NusaJejak dan k02-Senandika Sunyi). Layanan integrasi Tugas 3 berada di https://langkahbelajar-integration.vercel.app dengan panduan pada apps/integration/README.txt.
 
-Untuk Tugas 2, kumpulkan URL microservice/dokumentasi, URL repositori, dan README.pdf. Integrasi nyata dengan minimal dua kelompok serta deliverable aplikasi mobile merupakan pekerjaan tahap berikutnya dan tidak dinyatakan lulus hanya dari dokumentasi ini. Repositori masih privat; pastikan penilai dan kelompok partner memperoleh akses yang diperlukan.
+Pastikan penilai memperoleh akses ke repositori GitHub, URL STB, URL layanan integrasi Vercel, README.pdf, Laporan_Testing.pdf, Aplikasi_Release.apk, dan link video YouTube sebelum batas pengumpulan 13 Desember 2026 pukul 23.59 WIB.
 
 
 ---
