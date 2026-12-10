@@ -2,7 +2,7 @@
   "expo": {
     "name": "LangkahBelajar",
     "slug": "langkahbelajar-nex",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "langkahbelajar",
@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "id.nex.langkahbelajar",
+      "versionCode": 3,
       "usesCleartextTraffic": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",

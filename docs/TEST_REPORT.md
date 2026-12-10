@@ -363,3 +363,18 @@ Production verification: deployed manifest reports 73/73. All 73 public MP3 URLs
   - The service also loaded `docker-compose.demo.yml`, which pointed the API at `http://integration:4100`. With the API on host networking that name does not resolve, so `/integrations/status` had reported `UNREACHABLE` since at least 07:18 UTC and the app served 50 stored materials. The stack now runs only `docker-compose.yml` and `docker-compose.course.yml` (4 containers: `db`, `api`, `gateway`, `tunnel`); the API uses `INTEGRATION_URL` from `.env` (Vercel). `langkahbelajar-stack.service` was updated the same way (old unit kept as `.bak`).
   - Live checks from a laptop: `/api/health`, `/api/app/`, `/api/README.pdf` (13 pages, with the business section), `/api/testing.pdf`, `/api/openapi.json` (42 operations, 429 on `/partner/skills`), and `/api/swagger` return 200; `/api/partner/skills` without a key returns 401. A synthetic `@example.test` account got 200 from `/dashboard`, `/children/:id/report`, and `/children/:id/caregivers`. `/integrations/status` reports `reachable: true`; materials and activities return `source: live`, `degraded: false`.
   - Not verified: partner content. `nusajejak.stei.site` and `senandika-sunyi.stei.site` both returned 530 at the time, so the ACL skipped them and served LangkahBelajar's own items. The partner rate limit was not exercised live (no partner key used).
+
+- **Android Release APK `v1.0.2` build and physical device verification — 2026-12-10:**
+  - Updated `apps/mobile/app.json` to `"version": "1.0.2"` and `"versionCode": 3` on top of commit `60688e1`.
+  - Built Android APK via `eas build -p android --profile release-apk` under `@ibrahimstei/langkahbelajar-nex` (`264053f5-ada7-4c91-917c-6b5ac5f6ca9c`), build ID `2b7d670a-faa9-4e0a-9f05-103d05ffc89e`, signed with the existing Expo remote keystore (`1ucinPNmCE`).
+  - Downloaded locally as `Aplikasi_Release.apk` (`78,750,903` bytes, gitignored; `sha256: b2c5ba6ac084045b0e986c5fd92d5c81f410cfe291e9f9d5a439b9e849decf91`) and published to GitHub Release `v1.0.2` (Latest) alongside `README.pdf` and `docs/Laporan_Testing.pdf`.
+  - Physical Android device verification (all checks **PASS**, synthetic `@example.test` accounts):
+    - Upgrade install over `v1.0.1` without uninstalling: PASS.
+    - Registration, login, adding a child, and completing a learning session: PASS.
+    - Materials and activities display: PASS (partner servers NusaJejak and Senandika Sunyi were returning HTTP 530 at test time, so LangkahBelajar's own catalog displayed via graceful fallback).
+    - Spoken text playback: PASS.
+    - Multi-child dashboard (`Anak` tab with multiple child cards): PASS.
+    - Caregiver invite with `Guru` role: PASS (invited account saw the child labeled `Guru`).
+    - Period report: PASS (verified via web app `Progres > Buat laporan periode`; report generation is web-only).
+    - `Buka aplikasi web` button in the `Akun` tab (`https://nex.stei.site/api/app/`): PASS.
+  - Local automated checks (Fedora, Node.js 26.12.1): `npm run typecheck` PASS, `npm run lint` PASS, `npm run build` PASS, `npm run audio:verify` PASS (73/73), `npm test -w @langkahbelajar/integration` PASS (18/18), `npm test -w @langkahbelajar/mobile` PASS (23/23). Core API DB tests and Playwright E2E were not re-run on this host because local PostgreSQL (`initdb` / port `55432`) is not installed; no API or web source changed since the passing run on `60688e1` (API 56/56, E2E 28/28).
