@@ -116,6 +116,8 @@ export function createIntegrationApp({ apiKey, materials, activities, partners, 
     const partnerPromises: Array<Promise<{ data: Material[]; source: "live" | "cache" | "failed" }>> = [];
     if (partners?.nusaJejak) {
       const nusaJejak = partners.nusaJejak;
+      // The key unlocks NusaJejak's partner catalog; without it the public catalog is used.
+      const nusaJejakPath = nusaJejak.options.apiKey ? "partner/destinations" : "destinations";
       const wikipedia = partners.wikipedia;
       partnerPromises.push(
         serveOptional<Material>(`nusajejak:materials:${skill_code}:${level}:${format ?? ""}`, async () => {
@@ -123,7 +125,7 @@ export function createIntegrationApp({ apiKey, materials, activities, partners, 
             const events = await nusaJejak.get("events");
             return translateNusaJejakEventsToMaterials(events, skill_code, level, format, (count) => log?.("acl_rejected", { provider: "nusajejak-events", count }));
           }
-          const destinations = await nusaJejak.get("destinations");
+          const destinations = await nusaJejak.get(nusaJejakPath);
           const wikiSummaries =
             wikipedia && skill_code === "READING" && (!format || format === "TEXT")
               ? await fetchWikipediaEnrichment(wikipedia, extractNusaJejakDestinations(destinations), wikiCache)
@@ -178,13 +180,15 @@ export function createIntegrationApp({ apiKey, materials, activities, partners, 
     const partnerPromises: Array<Promise<{ data: Activity[]; source: "live" | "cache" | "failed" }>> = [];
     if (partners?.nusaJejak) {
       const nusaJejak = partners.nusaJejak;
+      // The key unlocks NusaJejak's partner catalog; without it the public catalog is used.
+      const nusaJejakPath = nusaJejak.options.apiKey ? "partner/destinations" : "destinations";
       partnerPromises.push(
         serveOptional<Activity>(`nusajejak:activities:${skill_code}:${level}`, async () => {
           if (skill_code === "ENGAGEMENT" || skill_code === "ROUTINE") {
             const events = await nusaJejak.get("events");
             return translateNusaJejakEventsToActivities(events, skill_code, level, (count) => log?.("acl_rejected", { provider: "nusajejak-events", count }));
           }
-          const destinations = await nusaJejak.get("destinations");
+          const destinations = await nusaJejak.get(nusaJejakPath);
           return translateNusaJejakDestinationsToActivities(destinations, skill_code, level, (count) =>
             log?.("acl_rejected", { provider: "nusajejak", count }),
           );

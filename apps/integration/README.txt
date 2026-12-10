@@ -12,8 +12,10 @@ outbound calls carry only skill_code, level, and format (or public catalog reads
 2. INTEGRATED EXTERNAL APIS
 - Partner 1: NusaJejak (Tourism & Culture Exchange, K02)
   Base URL : https://nusajejak.stei.site/api
-  Auth     : Public read-only (no API key required)
-  Endpoints: GET /destinations, GET /events
+  Auth     : Uses GET /partner/destinations with X-API-Key when NUSAJEJAK_API_KEY is set
+             (per-group key issued by NusaJejak); otherwise falls back to public GET /destinations.
+             GET /events stays public.
+  Endpoints: GET /partner/destinations (or GET /destinations), GET /events
   Mapping  :
     * Destinations -> READING materials (VISUAL Wikimedia images + TEXT cultural cards),
                       INSTRUCTIONS ordered etiquette activities, READING quiz, WRITING words
@@ -47,7 +49,7 @@ Option A — Vercel Dashboard (GitHub):
   2. Set Root Directory to: apps/integration
   3. Set Environment Variable:
      - INTEGRATION_API_KEY = <same secret as STB .env>
-     (Optional overrides: NUSAJEJAK_API_URL, SENANDIKA_API_URL, SENANDIKA_API_KEY, WIKIPEDIA_API_URL)
+     (Optional: NUSAJEJAK_API_KEY, SENANDIKA_API_KEY; overrides: NUSAJEJAK_API_URL, SENANDIKA_API_URL, WIKIPEDIA_API_URL)
   4. Deploy. Vercel serves api/index.mjs via vercel.json rewrites. Keep the .mjs extension:
      Vercel does not run .cjs files in api/ as functions and serves them as static files instead.
 

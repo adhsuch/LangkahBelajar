@@ -222,6 +222,28 @@ describe("partner ACL integrations", () => {
     expect(eng.body.data.some((item: { activityId: string }) => item.activityId === "nusajejak-evt-demo-tari-l1")).toBe(true);
   });
 
+  it("reads NusaJejak's partner catalog with its key when one is configured", async () => {
+    let seenKey: string | undefined;
+    handler = (req, res) => {
+      if (req.url?.startsWith("/materials")) return json(res, 200, { data: [material] });
+      if (req.url?.startsWith("/nusa/partner/destinations")) {
+        seenKey = req.headers["x-api-key"] as string | undefined;
+        return json(res, 200, nusaDest);
+      }
+      return json(res, 404, {});
+    };
+    const app = createIntegrationApp({
+      apiKey: "test-key",
+      materials: new ProviderClient({ name: "materials", baseUrl: baseUrl(), timeoutMs: 300, retries: 0, retryDelayMs: 1 }),
+      activities: new ProviderClient({ name: "activities", baseUrl: baseUrl(), timeoutMs: 300, retries: 0, retryDelayMs: 1 }),
+      partners: { nusaJejak: new ProviderClient({ name: "nusajejak", baseUrl: `${baseUrl()}/nusa`, apiKey: "nj_test", timeoutMs: 300, retries: 0, retryDelayMs: 1 }) },
+      cacheTtlMs: 60_000,
+    });
+    const mats = await get(app, "/v1/materials?skill_code=READING&level=1&format=VISUAL").expect(200);
+    expect(mats.body.data.some((item: { materialId: string }) => item.materialId === "nusajejak-vis-wae-rebo")).toBe(true);
+    expect(seenKey).toBe("nj_test");
+  });
+
   it("degrades gracefully when Senandika Sunyi is offline and reports partner status", async () => {
     const app = partnerApp(true);
     const mats = await get(app, "/v1/materials?skill_code=READING&level=1").expect(200);

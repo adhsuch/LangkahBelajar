@@ -45257,6 +45257,7 @@ function createIntegrationApp({ apiKey, materials: materials2, activities: activ
     const partnerPromises = [];
     if (partners?.nusaJejak) {
       const nusaJejak = partners.nusaJejak;
+      const nusaJejakPath = nusaJejak.options.apiKey ? "partner/destinations" : "destinations";
       const wikipedia = partners.wikipedia;
       partnerPromises.push(
         serveOptional(`nusajejak:materials:${skill_code}:${level}:${format ?? ""}`, async () => {
@@ -45264,7 +45265,7 @@ function createIntegrationApp({ apiKey, materials: materials2, activities: activ
             const events = await nusaJejak.get("events");
             return translateNusaJejakEventsToMaterials(events, skill_code, level, format, (count) => log2?.("acl_rejected", { provider: "nusajejak-events", count }));
           }
-          const destinations = await nusaJejak.get("destinations");
+          const destinations = await nusaJejak.get(nusaJejakPath);
           const wikiSummaries = wikipedia && skill_code === "READING" && (!format || format === "TEXT") ? await fetchWikipediaEnrichment(wikipedia, extractNusaJejakDestinations(destinations), wikiCache) : {};
           return translateNusaJejakDestinationsToMaterials(
             destinations,
@@ -45322,13 +45323,14 @@ function createIntegrationApp({ apiKey, materials: materials2, activities: activ
     const partnerPromises = [];
     if (partners?.nusaJejak) {
       const nusaJejak = partners.nusaJejak;
+      const nusaJejakPath = nusaJejak.options.apiKey ? "partner/destinations" : "destinations";
       partnerPromises.push(
         serveOptional(`nusajejak:activities:${skill_code}:${level}`, async () => {
           if (skill_code === "ENGAGEMENT" || skill_code === "ROUTINE") {
             const events = await nusaJejak.get("events");
             return translateNusaJejakEventsToActivities(events, skill_code, level, (count) => log2?.("acl_rejected", { provider: "nusajejak-events", count }));
           }
-          const destinations = await nusaJejak.get("destinations");
+          const destinations = await nusaJejak.get(nusaJejakPath);
           return translateNusaJejakDestinationsToActivities(
             destinations,
             skill_code,

@@ -285,3 +285,12 @@ Production verification: deployed manifest reports 73/73. All 73 public MP3 URLs
   - `npm test -w @langkahbelajar/mobile` (Jest): 3/3 suites, 20/20 tests PASS.
   - Linked Expo project `@ibrahimstei/langkahbelajar-nex` (`264053f5-ada7-4c91-917c-6b5ac5f6ca9c`) and built Android APK via `eas build --platform android --profile release-apk` (build ID `773385c2-fcba-458d-a70f-292244584fea`).
   - Downloaded `Aplikasi_Release.apk` (`78,736,295` bytes) targeting `https://nex.stei.site/api`.
+
+- **NusaJejak partner endpoint — 2026-12-10:**
+  - NusaJejak issued NEX a per-group key and opened `GET /api/partner/destinations` (security scheme `ApiKeyAuth`, header `X-API-Key`; same `{ items: Destination[] }` shape as the public catalog). Without a key it returns `401 INVALID_API_KEY`.
+  - The integration service now reads destinations from `partner/destinations` with `X-API-Key` when `NUSAJEJAK_API_KEY` is set, and from the public `destinations` otherwise. `GET /events` stays public. The key is stored only as a Vercel Secret.
+  - New integration test: a configured NusaJejak key routes destination reads to `partner/destinations` and sends the key.
+  - `npm run typecheck`: PASS. `npm run lint`: PASS. `npm run build`: PASS.
+  - `npm test`: PASS. API 52/52, integration 18/18, mobile Jest 20/20.
+  - `npm run test:e2e`: PASS (26/26).
+  - The first `npm test` and `npm run test:e2e` attempts failed only because the project-local PostgreSQL on port 55432 was stopped; `npm run db:start` fixed it.
